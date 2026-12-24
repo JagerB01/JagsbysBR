@@ -41,6 +41,15 @@ const replacements = {
   "ui.settings.hud_display.body": "Choose visible bars and numeric values.",
 };
 function retired(k) {
+  if (
+    !/cape_of_quarry|quarry_(banner|flag|bed)|(?:flag|banner)_quarry/i.test(
+      k,
+    ) &&
+    /quarr|chunk_loader|item_node|(?:[:_.])pipe|nodes_and_pipes|itemGroup.name.nodes|diff_icon|armor_hud|hud_positions.section_armor|steampunk_tower|snowy_watch_tower|^quest\.s3\.q[34]\./i.test(
+      k,
+    )
+  )
+    return true;
   return /^(waila\.|ui\..*(?:minimap|waila|temperature|thirst|item_name|hide_players_on_maps|vanilla_mt_temp|welcome\.temp\.|settings\.survival\.|settings\.btn\.survival|settings\.accessory_bag\.(toggle|tooltip))|guide\.(?:how_to_play\.(btn\.)?thirst|label\.thirst|food\.\w+\.thirst))/.test(
     k,
   );
@@ -115,6 +124,27 @@ for (let line of read(dir + "en_US.lang").split(/\r?\n/)) {
             ),
         )
         .join("\\n") || "Averoth edition";
+  if (/^guide\.how_to_play\.crystalline\.body$/.test(k))
+    out =
+      "Mine Crystalline Ore with diamond tools in Crystal Canyons. Use the Forge and Ore Grinder for advanced materials.";
+  else if (
+    /quarry|item nodes?|quarries|chunk loader|steampunk tower|watchtower|pipes/i.test(
+      v,
+    ) &&
+    !retired(k) &&
+    !/quarr/i.test(k)
+  )
+    out =
+      (out || v)
+        .replace(/ (?:and|or) item nodes?( networks)?/gi, "")
+        .split("\\n")
+        .filter(
+          (t) =>
+            !/quarry|item nodes?|quarries|chunk loader|steampunk tower|watchtower|pipes/i.test(
+              t,
+            ),
+        )
+        .join("\\n") || "Averoth";
   if (out) edits.set(k, out);
 }
 console.log(
@@ -122,13 +152,17 @@ console.log(
   edits.size,
   [...edits.keys()].filter((x) => x.includes(":cape_of")).length,
 );
+const shift = (s) =>
+  s.replace(/quest\.s3\.q(\d+)\./g, (key, n) =>
+    n >= 5 ? "quest.s3.q" + (n - 2) + "." : key,
+  );
 fs.mkdirSync("changes/" + dir, { recursive: true });
 for (let f of fs.readdirSync(dir).filter((f) => f.endsWith(".lang"))) {
   const raw = read(dir + f),
     s = raw.replace(/^([^=\r\n]+)=([^\r\n]*)(\r?\n|$)/gm, (line, k, v, end) =>
       retired(k) ? "" : edits.has(k) ? k + "=" + edits.get(k) + end : line,
     );
-  if (s !== raw) fs.writeFileSync("changes/" + dir + f, s);
+  if (s !== raw) fs.writeFileSync("changes/" + dir + f, shift(s));
 }
 let code = read("out.js"),
   changes = [];
@@ -161,5 +195,12 @@ for (const [a, b, s] of changes) {
 result.push(code.slice(pos));
 fs.writeFileSync(
   "clean.js",
-  result.join("").replace(/"(?:waila\.|ui\.|guide\.)[^"]+": ""(?:, )?/g, ""),
+  shift(
+    result
+      .join("")
+      .replace(
+        /"(?:quest\.s3\.q[34]\.|structure\.|item\.|tip\.|waila\.|ui\.|guide\.)[^"]+": ""(?:, )?/g,
+        "",
+      ),
+  ),
 );

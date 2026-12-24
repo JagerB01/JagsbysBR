@@ -378,8 +378,107 @@ for (const name of ["BR_BP", "BR_RP", "Bedrock_Reimagined_RP"]) {
   let f = name + "/manifest.json",
     o = parse(f);
   o.header.version =
-    name === "BR_BP" ? [1, 1, 2] : name === "BR_RP" ? "1.1.2" : "1.0.408";
+    name === "BR_BP" ? [1, 1, 3] : name === "BR_RP" ? "1.1.3" : "1.0.409";
   for (let dep of o.dependencies ?? [])
     if (dep.uuid) dep.version = o.header.version;
   save(f, o);
 }
+
+// Pass 2. Match identifiers because the original block and recipe filenames are numeric.
+const removed = new Set();
+const obsolete = (s) =>
+  /quarr|chunk_?loader|item_node|itemGroup.name.nodes|pipe|steampunk_tower|snowy_?watch_?tower|armor_hud/i.test(
+    s,
+  ) &&
+  !/cape_of_quarry|quarry_(flag|banner|bed)|(?:flag|banner|bed)_quarry/i.test(
+    s,
+  );
+for (const d of ["blocks", "items", "entities", "recipes"]) {
+  for (const f of files("BR_BP/" + d)) {
+    const source = read(f);
+    if (!/quarr|chunk_?loader|item_node|pipe/i.test(source)) continue;
+    const id = Object.values(parse(f)).find((v) => v?.description)?.description
+      .identifier;
+    if (obsolete(id)) removed.add(f);
+  }
+}
+for (const f of fs.readdirSync("BR_RP", { recursive: true })) {
+  if (
+    f.includes("capes/quarry/") ||
+    !obsolete(f) ||
+    !path.extname(f) ||
+    f === "textures/particles/quarry_warning.png"
+  )
+    continue;
+  removed.add("BR_RP/" + f);
+}
+for (const f of fs.readdirSync("BR_BP", { recursive: true }))
+  if (/steampunk_tower|snowy_?watch_?tower/i.test(f) && path.extname(f))
+    removed.add("BR_BP/" + f);
+function current(f) {
+  return fs.existsSync("changes/" + f) ? parse("changes/" + f) : parse(f);
+}
+function prune(v) {
+  if (Array.isArray(v))
+    return v
+      .filter(
+        (o) =>
+          !obsolete(
+            typeof o === "string"
+              ? o
+              : o?.group_identifier?.name ||
+                  o?.requires ||
+                  o?.name ||
+                  o?.["#name"] ||
+                  o?.target_property_name ||
+                  "",
+          ) &&
+          o?.target_property_name !== "#text16" &&
+          !o?.["hud_armor_custom@armor_hud_screen.element_data"],
+      )
+      .map(prune);
+  if (!v || typeof v !== "object") return v;
+  for (const k of Object.keys(v)) {
+    if (
+      obsolete(k) ||
+      k === "#text16" ||
+      k === "difficulty_indicator" ||
+      k === "side_slot_1" ||
+      k === "side_slot_2"
+    )
+      delete v[k];
+    else v[k] = prune(v[k]);
+  }
+  return v;
+}
+for (const f of [
+  ...files("BR_BP/item_catalog"),
+  "BR_RP/blocks.json",
+  "BR_RP/sounds.json",
+  "BR_RP/local_lighting/local_lighting.json",
+  ...["a", "b", "c", "actions_and_stuff"].map(
+    (name) => `BR_RP/subpacks/${name}/local_lighting/local_lighting.json`,
+  ),
+  "BR_RP/textures/item_texture.json",
+  "BR_RP/textures/terrain_texture.json",
+  "BR_RP/ui/_ui_defs.json",
+  "BR_RP/ui/hud_screen.json",
+  "BR_RP/ui/chest_screen.json",
+  "BR_RP/subpacks/c/ui/chest_screen.json",
+]) {
+  const obj = current(f);
+  if (f.endsWith("hud_screen.json")) {
+    const cleaned = JSON.stringify(obj).replace(
+      " and ((#text - 'armor_hud') = #text)",
+      "",
+    );
+    save(f, prune(JSON.parse(cleaned)));
+  } else save(f, prune(obj));
+}
+// This shared slot is used by the grinder too.
+for (const f of [
+  "BR_RP/ui/dynamic_ui_common.json",
+  "BR_RP/ui/ore_grinder_ui.json",
+])
+  save(f, read(f).replaceAll("quarry_drill", "grinder_progress"));
+fs.writeFileSync("removed.json", JSON.stringify([...removed]));

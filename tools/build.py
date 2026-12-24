@@ -36,6 +36,10 @@ with TemporaryDirectory() as work, ZipFile(source) as addon:
     step(esbuild, "patched.js", "--tree-shaking=true", "--outfile=out.js")
     step("node", tools / "strings.cjs")
     step("node", tools / "packs.cjs")
+    step(sys.executable, tools / "worldgen.py")
+    removed.update(json.loads((tmp / "removed.json").read_text()))
+    assert not any((tmp / "changes" / f).exists() for f in removed)
+    shutil.copy(tmp / "Placement.md", dest)
     step("node", tools / "verify.cjs")
     changes = tmp / "changes"
     script = changes / "BR_BP/scripts/imports.js"
@@ -44,7 +48,7 @@ with TemporaryDirectory() as work, ZipFile(source) as addon:
     paths = sorted(
         p.relative_to(changes).as_posix() for p in changes.rglob("*") if p.is_file()
     )
-    target = tmp / "Averoth_BR_1.1.2.mcaddon"
+    target = tmp / "Averoth_BR_1.1.3.mcaddon"
     with ZipFile(target, "w") as out:
         for name in packs:
             prefix = name + "/"

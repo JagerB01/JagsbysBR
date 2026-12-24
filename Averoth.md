@@ -1,6 +1,6 @@
-# Averoth — Bedrock Reimagined 1.1.2 test build
+# Averoth — Bedrock Reimagined 1.1.3 test build
 
-Use an exported copy of the Realm. Back up the world and installed packs before import. The original UUIDs are retained, so importing this build can update the packs used by other worlds on the device. The base packs require Bedrock 1.26.50 or newer and the server API declared in the original manifest. Enable the main BR resource and behavior packs together. Use the BR custom UI and player definitions for visual testing.
+See the [second pass report](Pass2.md) for current changes and compatibility. Use a fresh world for this build. The pack retains its original UUIDs and requires Bedrock 1.26.50 or newer. Enable the BR behavior and resource packs together.
 
 ## Changes
 
@@ -39,4 +39,4 @@ No Bedrock world or client was run. The official download endpoint returned HTTP
 
 ## Rebuild
 
-From the checkout run `npm ci --prefix tools` and `python3 tools/build.py` with Node 24 and Python 3.12. Output goes to dist. The build checks the source digest, formats the original bundled script with pinned esbuild, applies guarded line edits, prunes unused functions, updates resources, runs tests and repacks all three archives. For an upstream update, review the formatted script anchors and data formats before changing the input digest. Keep the cape ordering stable.
+From the checkout run `npm ci --prefix tools`, `python3 -m pip install -r tools/requirements.txt` in a virtual environment, and `python3 tools/build.py` with Node 24 and Python 3.12. Output goes to dist. The build checks the source digest, formats the original bundled script with pinned esbuild, applies guarded line edits, prunes unused functions, updates resources, runs tests and repacks all three archives. For an upstream update, review the formatted script anchors and data formats before changing the input digest. Keep the cape ordering stable.

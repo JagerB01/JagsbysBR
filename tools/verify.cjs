@@ -327,3 +327,43 @@ const manaBindings = bars.bar_mana.controls[0].mana_fill.bindings;
 assert.equal(manaBindings[0].source_property_name, "(#text7)");
 assert.equal(manaBindings.at(-1).target_property_name, "#size_binding_x");
 console.log("Mirrored HUD, adjoining rows and mana percentage checks passed");
+
+// The original HUD data protocol still includes a reserved P slot. Protection
+// remains a separate value. Never read the icon settings or armor durability.
+assert.doesNotMatch(
+  code,
+  /armor_hud|5fs:armor_(offset|size|opacity)|diff_icon|world:nodes:|quarry_(component|dummy|locations)|item_node|chunkLoader|chunk_loader|known_dimensions|5fs_br:pipe|steampunk_tower|snowy_watch_tower/i,
+);
+assert.match(code, /armor_v:/);
+assert.match(code, /function tt\(/);
+assert.match(code, /function cP\(/);
+const uiJson = JSON.stringify(parse("BR_RP/ui/hud_screen.json"));
+assert.doesNotMatch(uiJson, /difficulty_indicator|armor_hud|#text16/);
+assert.match(uiJson, /armor_v:/);
+const removed = new Set(JSON.parse(read("removed.json")));
+assert(removed.has("BR_RP/ui/armor_hud.json"));
+assert(removed.has("BR_RP/ui/quarry_ui.json"));
+for (const f of removed) {
+  assert(
+    !/capes?\/|cape_of_|quarry_(banner|bed|flag)|charm_beacon|ore_grinder|particles\/quarry_warning.png|atlas_/i.test(
+      f,
+    ),
+    f,
+  );
+}
+const lang = read("changes/BR_RP/texts/en_US.lang");
+assert.match(lang, /quest.s3.q3.name=Marking Territory/);
+assert.match(lang, /item.5fs_br:cape_of_quarry=Cape of Quarry/);
+assert.doesNotMatch(
+  lang,
+  /Quarry Fuel|Item Node|chunk_loader|diff_icon|armor_hud/,
+);
+for (const f of [
+  "BR_RP/ui/_ui_defs.json",
+  "BR_RP/ui/chest_screen.json",
+  "BR_RP/subpacks/c/ui/chest_screen.json",
+])
+  assert.doesNotMatch(JSON.stringify(parse(f)), /armor_hud|quarry/);
+console.log(
+  "Retired HUD, machinery references, retained cosmetics and quest index checks passed",
+);

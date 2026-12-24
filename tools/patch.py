@@ -62,10 +62,10 @@ sub(32514, r"tm.has.*?, !am", "!am")
 sub(32528, r"tm.delete\(e12\), ")
 cut(32550, 32611)
 sub(32612, "n.lastThirst = l, ")
-sub(32659, '"thirst", ') # Keep field positions stable for other controls
+sub(32659, '"thirst", ')  # Keep field positions stable for other controls
 sub(32659, '"mana", ')
 sub(32678, r"Math.ceil\(ne / l \* 20\) \* 5", "Math.round(ne / l * 100)")
-sub(32684, r'S = i\("5fs:prev_mana".*?, E =', 'z = u, E =')
+sub(32684, r'S = i\("5fs:prev_mana".*?, E =', "z = u, E =")
 for i in range(32665, 32687):
     if "5fs:thirst" in L[i]:
         sub(i, r'r = i\("5fs:thirst".*?, o =', "s = 0, o =")
@@ -354,4 +354,72 @@ L[20370] += "eligibleBags.delete(e12.playerId);"
 L[32405] = (
     'if(n)a+=n.getComponent("5fs_br:armorDefense")?.customComponentParameters?.params?.armor??pCe[n.typeId]??Ze.vanillaArmorStats[n.typeId]?.armor??0;'
 )
+# Second pass. Keep armor_v (protection points), drop the independent gear stream.
+cut(32699, 32727)
+sub(32644, r", r = sW\(e12\)|\$\{r\}\x01")
+for i in (32647, 32650, 32653):
+    sub(i, r", zt\(e12, (?:r|sW\(e12\)), 1\)")
+L[32688] = "let Kt=0, je=le, Z=0;"
+sub(20795, "isDiffIconHidden: \\(\\) => FC, ")
+cut(21433, 21435)
+sub(21503, 'MC = "5fs_br:hide_diff_icon", ')
+sub(21125, r"n = Kl\(e12, MC.*?o = ya", "o = ya")
+sub(21129, r'\.toggle\(c\("ui.settings.diff_icon.*?\.label', ".label")
+sub(21137, r"e12.setDynamicProperty\(MC.*?Gg.set", "Gg.set")
+L[21137] = re.sub(r"F\[(\d+)\]", lambda m: "F[%d]" % max(1, int(m[1]) - 2), L[21137])
+sub(21148, ', u = t\\("5fs:armor.*', ";")
+sub(21149, r'\.label\(c\("ui.settings.hud_positions.section_armor.*?\.show', ".show")
+cut(21187, 21202)
+# Dedicated modules, including startup and scheduler registrations
+cut(26967, 27736)
+cut(29011, 29492)
+cut(41542, 41982)
+sub(50165, r'e12.registerCustomComponent\("5fs_br:\w+", Ff\.\w+\), ')
+sub(14425, "quarry_iron: .*?copper_furnaces:", "copper_furnaces:")
+sub(14425, "chunk_loader: .*?rune_table:", "rune_table:")
+cut(14934)
+sub(14942, r'a.includes\("chunk_loader".*? : ')
+sub(14944, r'a.includes\("node".*? : ')
+for i in [14942, 15583]:
+    sub(
+        i,
+        "textures/blocks/quarry/quarry_dragonite_front",
+        "textures/blocks/furn/forge_top_on",
+    )
+sub(15514, r'\.button\(c\("guide.machines_tables.btn.(?:quarries|chunk_loader)".*?"\)')
+sub(15514, "textures/ui/guidebook/Chunk_Loader", "textures/blocks/furn/forge_top_on")
+sub(15515, r"a.selection === 2 \? K4\(e12\) : a.selection === 3", "a.selection === 2")
+sub(15515, "=== 12", "=== 10")
+sub(15517, "null, null,", "null,")
+sub(15517, '"chunk_loader", ')
+cut(15527, 15533)
+sub(16109, r'\{ key: "(?:snowy_watch_tower|steampunk_tower)", .*?\}, ')
+# Drop the two obsolete objectives. strings.cjs moves the following translation keys.
+L[16343] = (
+    L[16343].split('{ name: "The Hollow Engine"')[0]
+    + '{ name: "Marking Territory"'
+    + L[16347].split('{ name: "Marking Territory"')[1]
+)
+cut(16344, 16347)
+cut(16823, 16832)
+for i in range(14000, len(L)):
+    L[i] = re.sub(
+        r'"5fs_br:(?:quarry(?:_dummy|_crystalline|_netherite|_diamond|_dragonite)?|chunk_loader(?:_entity)?|item_node_entity)", ',
+        "",
+        L[i],
+    )
+sub(14524, ", nodes_and_pipes: .*", " };")
+sub(15012, r'\.button\(c\("guide.storage.btn.nodes_and_pipes".*?"\)')
+sub(15014, ', "nodes_and_pipes"')
+sub(15015, "=== 5", "=== 4")
+sub(16000, r'F_e = .*?A6 = \[.*?(?=\{ id: "flag_any")', "A6 = [")
+sub(16000, "quarry_any: { stage: 3 }, ", "")
+sub(16000, r', chunk_loader: .*?" \} \}, Gh', " }, Gh")
+for i in (14425, 14524):
+    L[i] = re.sub(" (?:or|and) item nodes?( networks)?", "", L[i], flags=re.I)
+for i in (22998, 23010, 23391):
+    L[i] = re.sub(
+        r'"5fs_br:(?:quarry_dummy|\w*pipe(?:_joint)?|\w*item_node)"(?:, )?', "", L[i]
+    )
+sub(12670, r'e12.startsWith\("armor_hud"\) \? "armor" : ')
 open("patched.js", "w").write("\n".join(L))
