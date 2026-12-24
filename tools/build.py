@@ -44,7 +44,7 @@ with TemporaryDirectory() as work, ZipFile(source) as addon:
     paths = sorted(
         p.relative_to(changes).as_posix() for p in changes.rglob("*") if p.is_file()
     )
-    target = tmp / "Averoth_BR_1.1.1.mcaddon"
+    target = tmp / "Averoth_BR_1.1.2.mcaddon"
     with ZipFile(target, "w") as out:
         for name in packs:
             prefix = name + "/"

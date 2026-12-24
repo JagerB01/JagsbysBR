@@ -62,7 +62,10 @@ sub(32514, r"tm.has.*?, !am", "!am")
 sub(32528, r"tm.delete\(e12\), ")
 cut(32550, 32611)
 sub(32612, "n.lastThirst = l, ")
-sub(32659, '"thirst", ')
+sub(32659, '"thirst", ') # Keep field positions stable for other controls
+sub(32659, '"mana", ')
+sub(32678, r"Math.ceil\(ne / l \* 20\) \* 5", "Math.round(ne / l * 100)")
+sub(32684, r'S = i\("5fs:prev_mana".*?, E =', 'z = u, E =')
 for i in range(32665, 32687):
     if "5fs:thirst" in L[i]:
         sub(i, r'r = i\("5fs:thirst".*?, o =', "s = 0, o =")

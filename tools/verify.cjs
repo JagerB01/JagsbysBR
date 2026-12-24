@@ -259,3 +259,71 @@ capeSlot.onItemChange({}, event);
 assert.equal(inventory[0], ring);
 assert.equal(stored, undefined);
 console.log("Full inventory and available slot migration passed");
+
+// Run the real HUD encoder through depletion, regen and a max mana change.
+const hudContext = {
+  Na: class {
+    props = new Map([["5fs:prev_mana", 15]]);
+    getComponent() {}
+    getEffect() {}
+    getDynamicProperty(k) {
+      return this.props.get(k);
+    }
+    setDynamicProperty(k, v) {
+      this.props.set(k, v);
+    }
+  },
+  nm: {},
+  sP: class {},
+  rP: class {},
+  Li: 15,
+  cP: () => 0,
+  tt: () => "medium",
+  FC: () => false,
+};
+load("nW Ie JU dCe uCe", hudContext);
+const hudPlayer = new hudContext.Na();
+for (const [mana, max, percent] of [
+  [0, 15, 0],
+  [1, 15, 7],
+  [3, 15, 20],
+  [7, 15, 47],
+  [15, 15, 100],
+  [15, 30, 50],
+  [30, 30, 100],
+  [0, 30, 0],
+]) {
+  hudPlayer.setDynamicProperty("5fs:mana", mana);
+  hudPlayer.setDynamicProperty("5fs:maxMana", max);
+  const payload = hudContext.nW(hudPlayer);
+  assert.equal(payload.length, 164);
+  assert.equal(payload.slice(52, 60).trim(), "G" + percent);
+}
+const bars = parse("BR_RP/ui/bars_hud.json");
+const lhs = bars.hunger_and_drink_panel,
+  rhs = bars.mana_and_life_panel;
+assert.deepEqual(lhs.size, rhs.size);
+const frames = (panel) =>
+  Object.assign({}, ...panel.controls[0].frame.controls);
+const lFrame = frames(lhs),
+  rFrame = frames(rhs);
+for (const [l, r] of [
+  ["hunger_bar", "bar_armor"],
+  ["mana", "bar_life"],
+]) {
+  const a =
+    lFrame[l + "@bars_commons.bar_" + (l === "mana" ? "mana" : "hunger")];
+  const b = rFrame[r + "@bars_commons." + r];
+  assert.deepEqual(a.size, b.size);
+  assert.equal(a.offset[1], b.offset[1]);
+  assert.equal(parseFloat(a.offset[0]), -parseFloat(b.offset[0]));
+}
+assert.equal(
+  parseFloat(lFrame.hunger_back.offset[1]) +
+    parseFloat(lFrame.hunger_back.size[1]),
+  parseFloat(lFrame.lower_frame.offset[1]),
+);
+const manaBindings = bars.bar_mana.controls[0].mana_fill.bindings;
+assert.equal(manaBindings[0].source_property_name, "(#text7)");
+assert.equal(manaBindings.at(-1).target_property_name, "#size_binding_x");
+console.log("Mirrored HUD, adjoining rows and mana percentage checks passed");

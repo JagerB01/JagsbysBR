@@ -225,112 +225,131 @@ save(
     ),
   ),
 );
-let left = b.hunger_and_drink_panel.controls,
-  right = b.mana_and_life_panel.controls,
-  lc = Object.values(left[0])[0],
-  rc = Object.values(right[0])[0];
+// Both sides use the original hunger panel's 208 x 64 coordinate system.
+const left = b.hunger_and_drink_panel.controls;
+const right = b.mana_and_life_panel.controls;
+const contents = (entry) => Object.values(entry)[0];
+const hudX = (px) => (100 * px) / 208 + "%";
+const hudY = (px) => (100 * px) / 64 + "%";
+const dimensions = ["25%", "30.76923076923077%x"];
+for (const panel of [
+  b.hunger_and_drink_panel,
+  b.mana_and_life_panel,
+  b.mana_only_panel,
+])
+  panel.size = dimensions;
+
 delete b.bar_drink;
 delete b.thirst_only_panel;
 delete b["thirst_only_image@image_template"];
-let mana = b.bar_mana;
-mana.anchor_from = mana.anchor_to = "top_left";
-let inner = mana.controls[0].mana_bar;
-inner.anchor_from = inner.anchor_to = "top_left";
-inner.$direction = 0;
-lc.controls[1] = {
-  "mana@bars_commons.bar_mana": Object.values(lc.controls[1])[0],
+
+// Title field G is current mana as a percentage. The old animation rendered
+// min(previous points, current percent) without rendering the remainder.
+b.bar_mana = {
+  type: "panel",
+  anchor_from: "top_left",
+  anchor_to: "top_left",
+  layer: 20,
+  controls: [
+    {
+      mana_fill: {
+        type: "image",
+        texture: "textures/gui/hud/status_mana_full",
+        anchor_from: "left_middle",
+        anchor_to: "left_middle",
+        size: ["0%", "100%"],
+        bindings: [
+          {
+            binding_type: "view",
+            source_control_name: "data_control",
+            source_property_name: "(#text7)",
+            target_property_name: "#mana_percent",
+          },
+          {
+            binding_type: "view",
+            source_property_name: "((1 * (#mana_percent - ':')) * 0.01)",
+            target_property_name: "#size_binding_x",
+          },
+        ],
+      },
+    },
+  ],
 };
-right.splice(2, 1);
-rc.controls.splice(2, 1);
-function slice(texture, uv, uv_size, x, y, w, h) {
+function slice(texture, u, v, w, h, dx, dy, width = w, height = h, layer = 0) {
   return {
     type: "image",
     texture: "textures/gui/hud/" + texture,
-    uv,
-    uv_size,
+    uv: [u, v],
+    uv_size: [w, h],
     anchor_from: "top_left",
     anchor_to: "top_left",
-    offset: [x + "%", y + "%"],
-    size: [w + "%", h + "%"],
+    offset: [hudX(dx), hudY(dy)],
+    size: [hudX(width), hudY(height)],
+    layer,
   };
 }
-function panel(c, parts) {
-  let p = Object.values(c[0])[0];
-  c[0] = {
-    frame: { ...p, type: "panel", controls: [...parts, ...p.controls] },
-  };
-}
-panel(left, [
-  {
-    hunger_back: slice(
-      "bar_food_and_drink_empty",
-      [0, 0],
-      [208, 32],
-      0,
-      0,
-      100,
-      50,
-    ),
-  },
-  {
-    mana_back: slice(
-      "mana_only",
-      [10, 46],
-      [147, 17],
-      29,
-      53.125,
-      70.67,
-      26.5625,
-    ),
-  },
-  {
-    star: slice(
-      "mana_only",
-      [157, 46],
-      [24, 17],
-      17.46,
-      53.125,
-      11.54,
-      26.5625,
-    ),
-  },
+const frame = (controls) => ({
+  frame: { type: "panel", size: ["100%", "100%"], controls },
+});
+const fill = (inset, top) => ({
+  size: [hudX(139), hudY(8)],
+  offset: [hudX(inset), hudY(top)],
+  layer: 100,
+});
+// Use the original continuous left bevel. Only the star and empty mana
+// pips come from the right-facing artwork, excluding its slanted end cap.
+const manaRow = [
+  { lower_frame: slice("bar_food_and_drink_empty", 34, 32, 174, 17, 34, 32) },
+  { star: slice("mana_only", 159, 47, 17, 14, 42, 32, 17, 14, 1) },
+  { mana_track: slice("mana_only", 13, 50, 141, 10, 64, 35, 141, 10, 1) },
+  { "mana@bars_commons.bar_mana": fill(65, 36) },
+];
+left[0] = frame([
+  { hunger_back: slice("bar_food_and_drink_empty", 0, 16, 208, 16, 0, 16) },
+  ...manaRow,
+  { "hunger_bar@bars_commons.bar_hunger": fill(51, 21) },
 ]);
-panel(right, [
-  {
-    health_back: slice(
-      "bar_health_armor_mana_empty",
-      [0, 0],
-      [240, 46],
-      0,
-      0,
-      100,
-      57.5,
-    ),
-  },
-]);
-Object.values(left[2])[0].$visible_binding_max = "#hunger_max";
-let text = Object.values(left[3])[0];
+contents(left[2]).$visible_binding_max = "#hunger_max";
 left[3] = {
   "mana_text@hud.text_panel_bar_data": JSON.parse(
-    JSON.stringify(text).replaceAll("thirst", "mana"),
+    JSON.stringify(contents(left[3])).replaceAll("thirst", "mana"),
   ),
 };
-let solo = b.mana_only_panel;
-Object.assign(solo, {
+Object.assign(b.mana_only_panel, {
   anchor_from: "bottom_left",
   anchor_to: "bottom_left",
-  size: b.hunger_and_drink_panel.size,
-  controls: [
-    {
-      frame: {
-        type: "panel",
-        size: ["100%", "100%"],
-        controls: left[0].frame.controls.filter((_, i) => i !== 0 && i !== 3),
-      },
-    },
-    left[3],
-  ],
+  controls: [frame(manaRow), left[3]],
 });
+
+// Keep the two tracks at native width. Extend the icon end to match
+// the opposite edge and finish the red border before the old third row.
+const art = "bar_health_armor_mana_empty";
+const effects = contents(right[0]).controls[3];
+Object.assign(contents(effects), {
+  size: [hudX(16), hudY(15)],
+  offset: [hudX(-27), hudY(32)],
+});
+right[0] = frame([
+  { tracks: slice(art, 24, 16, 148, 29, 0, 16) },
+  { icons: slice(art, 172, 16, 34, 29, 148, 16, 38) },
+  { red_edge: slice(art, 24, 45, 148, 1, 0, 45, 148, 4) },
+  { heart_edge: slice(art, 172, 45, 34, 1, 148, 45, 38, 4) },
+  { "bar_armor@bars_commons.bar_armor": fill(-51, 21) },
+  { "bar_life@bars_commons.bar_life": fill(-65, 36) },
+  effects,
+]);
+right.splice(2, 1);
+for (const [entry, inset, top] of [
+  [left[2], 53, 21],
+  [left[3], 67, 36],
+  [right[2], -53, 21],
+  [right[1], -67, 36],
+]) {
+  Object.assign(contents(entry), {
+    offset: [hudX(inset), hudY(top)],
+    size: [hudX(50), hudY(8)],
+  });
+}
 for (let k of [
   "hunger_and_drink_image@image_template",
   "mana_and_life_image@image_template",
@@ -359,7 +378,7 @@ for (const name of ["BR_BP", "BR_RP", "Bedrock_Reimagined_RP"]) {
   let f = name + "/manifest.json",
     o = parse(f);
   o.header.version =
-    name === "BR_BP" ? [1, 1, 1] : name === "BR_RP" ? "1.1.1" : "1.0.407";
+    name === "BR_BP" ? [1, 1, 2] : name === "BR_RP" ? "1.1.2" : "1.0.408";
   for (let dep of o.dependencies ?? [])
     if (dep.uuid) dep.version = o.header.version;
   save(f, o);
