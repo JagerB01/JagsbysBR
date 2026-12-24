@@ -160,26 +160,6 @@ for (const t of Object.values(textures))
   )
     throw Error("Missing cape texture " + t);
 const ui = "BR_RP/ui/";
-for (const f of files("BR_RP/ui").filter((x) =>
-  x.includes("accessory_screen_"),
-)) {
-  let o = parse(f);
-  save(
-    f,
-    JSON.parse(
-      JSON.stringify(o)
-        .replace(/"ring_2@[^"]+":\{[^{}]*\}/g, (x) =>
-          x.replace("ring_2", "cape").replace("slot_ring", "slot_cape"),
-        )
-        .replace("ring_3@", "ring_2@"),
-    ),
-  );
-}
-let common = parse(ui + "accessory_common.json");
-common["slot_cape@accessory_common.accessories_slots"] = {
-  texture: "textures/items/armors/capes/cape_of_furnace",
-};
-save(ui + "accessory_common.json", common);
 let defs = parse(ui + "_ui_defs.json");
 defs.ui_defs = defs.ui_defs.filter((x) => !/minimap|waila/.test(x));
 save(ui + "_ui_defs.json", defs);
@@ -378,7 +358,7 @@ for (const name of ["BR_BP", "BR_RP", "Bedrock_Reimagined_RP"]) {
   let f = name + "/manifest.json",
     o = parse(f);
   o.header.version =
-    name === "BR_BP" ? [1, 1, 3] : name === "BR_RP" ? "1.1.3" : "1.0.409";
+    name === "BR_BP" ? [1, 1, 4] : name === "BR_RP" ? "1.1.4" : "1.0.410";
   for (let dep of o.dependencies ?? [])
     if (dep.uuid) dep.version = o.header.version;
   save(f, o);
@@ -481,4 +461,5 @@ for (const f of [
   "BR_RP/ui/ore_grinder_ui.json",
 ])
   save(f, read(f).replaceAll("quarry_drill", "grinder_progress"));
+require("./gear.cjs")({ files, parse, current, save, removed, ui });
 fs.writeFileSync("removed.json", JSON.stringify([...removed]));

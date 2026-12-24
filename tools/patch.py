@@ -1,3 +1,6 @@
+from pathlib import Path
+
+tools = Path(__file__).parent
 import re, json
 
 L = [""] + open("j.js").read().split("\n")
@@ -206,37 +209,42 @@ sub(
 sub(
     16481,
     "Obtain both to be ready for any climate.",
-    "Use an Epic or better Accessory Bag.",
+    "Use a Rare or better Accessory Bag.",
 )
 sub(
     16481,
     "Edge of Endurance.*",
-    'Cape Carrier", icon: "textures/items/misc/upgrades/cape_upgrade", summary: "Obtain an Epic Accessory Bag", description: `Unlock the cape slot.',
+    'Cape Carrier", icon: "textures/items/misc/upgrades/cape_upgrade", summary: "Obtain an Epic Accessory Bag", description: `Capes unlock at Rare.',
 )
 sub(
     16483,
     "^.*?rewards:",
     'Obtain an Epic Accessory Bag.`, requirements: { obtained: [{id:"epic_accessory_bag",text:"Obtain an Epic Accessory Bag"}] }, rewards:',
 )
-# Slot 3 is ring_1 in the original, slot 2 is ring_2 (Rare).
-sub(19736, 'new ic\\("ring_1"\\)', 'new ic("cape")')
-L[19269] = (
-    'return this.logicalKey==="cape" ? capeIds.includes(t?.typeId) : !!t?.typeId.includes("_ring_");'
+# Use the same filtered slot and container lifecycle for all six accessories.
+L[19269] = "return acceptsAccessory(this.logicalKey,t);"
+L[19272] = "reconcileBag(t,a.player);"
+cut(19273, 19285)
+L[19736] = """
+this.accessoryCount=l.length;
+this._functionalSlotEntries=undefined;
+for(const d of l)this.registerSlots(new ic(bagKeys[d]),String(d));
+"""
+L[19738] += "reconcileBag(this,a.event.player);"
+# Never overwrite an occupied locked slot on a tier change.
+L[19149] = (
+    'if(t.identifier==="accessoryBag" && i.getComponent("minecraft:inventory")?.container?.getItem(a))return;'
+    + L[19149]
 )
-L[19271] += """
-      if(this.logicalKey==="cape" && a.item && !this.validateItem(a.item)){
-        wy(a.player,"cape",null,a.beforeItem);
-        // A single native move preserves all metadata. Leave it recoverable in the
-        // bag if inventory is full, including when an old bag is opened offline.
-        const from=a.inGameEntity.getComponent("minecraft:inventory")?.container;
-        const to=a.player.getComponent("minecraft:inventory")?.container;
-        if(from && to)for(let slot=0;slot<to.size;slot++){
-          if(to.getItem(slot))continue;
-          from.moveItem(a.slotIndex,slot,to);
-          break;
-        }
-        return;
-      }"""
+L[19249] = (
+    'if(t.identifier==="accessoryBag"&&a.item&&a.item.typeId!==blockerId){reconcileBag(t,a.player);return;}'
+    + L[19249]
+)
+sub(
+    19122,
+    r"this.p_slotItemCache.set\(r, o\)",
+    'this.p_slotItemCache.set(r, this.identifier==="accessoryBag"?n.getItem(r):o)',
+)
 L[20347] += 'if(t==="cape")syncCape(e12);'
 # Publish logical keys synchronously so pending leave cannot discard slot updates
 L[20298] = "e12.setDynamicProperty(y8,JSON.stringify(t)); Vy.set(e12.id,{...t});"
@@ -244,6 +252,9 @@ cut(20299, 20302)
 L[20365] += """
     if(Wl(e12))dC(e12,true);
     if(iC(e12).ring_1)wy(e12,"ring_1",null,null);
+    if(iC(e12).talisman_1)wy(e12,"talisman_1",null,null);
+    if(iC(e12).ring_2&&!new De(e12).hasItems(Dn.slice(5)).length)wy(e12,"ring_2",null,null);
+    retireBelt(e12);
     syncCape(e12);"""
 L[
     20015
@@ -258,7 +269,7 @@ function syncCape(player,checkBag=true){
  let index=capeIds.indexOf(id)+1;
  if(index){
    if(checkBag){
-      if(new De(player).hasItems(Dn.slice(3)).length) eligibleBags.add(player.id);
+      if(new De(player).hasItems(Dn.slice(2)).length) eligibleBags.add(player.id);
       else eligibleBags.delete(player.id);
    }
    const chest=player.getComponent("minecraft:equippable")?.getEquipment("Chest")?.typeId;
@@ -266,6 +277,7 @@ function syncCape(player,checkBag=true){
  }
  if(player.getProperty("5fs_br:bag_cape")!==index) player.setProperty("5fs_br:bag_cape",index);
 }
+brWorld.afterEvents.playerLeave.subscribe(({playerId})=>eligibleBags.delete(playerId));
 function capeArmor(player){return player.getProperty("5fs_br:bag_cape")>0?1:0;}
 """.replace("CAPES", open("capes.json").read()) + L[20349]
 L[32407] = "return Math.max(0,a)+capeArmor(e12);"
@@ -307,7 +319,7 @@ sub(
         ["Grants Fire Resistance"]
         if "glacier" in m[1]
         else (
-            ["Ring, Belt, Ring, Cape, Talisman, Talisman"]
+            ["Ring, Gloves, Cape, Talisman, Charm, Second Ring"]
             if "accessory_bags" in m[1]
             else ["Collectible. No active bonus."]
         )
@@ -422,4 +434,77 @@ for i in (22998, 23010, 23391):
         r'"5fs_br:(?:quarry_dummy|\w*pipe(?:_joint)?|\w*item_node)"(?:, )?', "", L[i]
     )
 sub(12670, r'e12.startsWith\("armor_hud"\) \? "armor" : ')
+
+# Armor values are shared by the components, display fallbacks and intrinsic lookup.
+sets = json.loads((tools / "equipment.json").read_text())
+intrinsic = {}
+for material, spec in sets.items():
+    for index, (piece, slot) in enumerate(
+        zip(
+            ("helmet", "chestplate", "leggings", "boots"),
+            ("Head", "Chest", "Legs", "Feet"),
+        )
+    ):
+        id = "5fs_br:" + material + "_" + piece
+        for line in (17608, 32397):
+            L[line] = re.sub(
+                '("' + id + '": )\\d+',
+                lambda m: m[1] + str(spec["armor"][index]),
+                L[line],
+            )
+        if "intrinsic" in spec:
+            intrinsic[id] = dict(name=spec["intrinsic"], slot=slot)
+            if piece == "chestplate":
+                for cape in json.load(open("capes.json")):
+                    intrinsic[id + "_" + cape[7:]] = intrinsic[id]
+sub(32397, "Iv = 28", "Iv = 31")
+sub(
+    22114,
+    r'e12.includes\("Ancient Bark"\)',
+    r'/^(?:§.)*(?:Shatterpoint|Momentum) I$/.test(e12) || e12.includes("Ancient Bark")',
+)
+L[22164] = "intrinsicLore(a,r);" + L[22164]
+L[22219] = "intrinsicLore(l,u);" + L[22219]
+# Retained legacy IDs remain readable. Close the scripted cobalt upgrade and
+# prevent new cape combinations with an obsolete chestplate.
+cut(44606)
+sub(44486, "cte = .*?pte = ", "pte = ")
+# Cape upgrades are legacy items. Existing combinations still load.
+cut(44586, 44590)
+cut(44598, 44601)
+cut(44607, 44610)
+sub(44486, ", bte = .*", ";")
+L[16321] = (
+    L[16321].split('{ name: "Strap of Power"')[0]
+    + '{ name: "Talisman Time"'
+    + L[16323].split('{ name: "Talisman Time"')[1]
+)
+cut(16322, 16323)
+sub(15427, r'\.button\(c\("guide.items_tools.armor.btn.(?:obsidian|cobalt)".*?"\)')
+sub(15429, r'"(?:obsidian|cobalt)", ')
+sub(15430, "=== 6", "=== 4")
+# Remove retired sets from the searchable armor directory as well.
+L[13849] = re.sub(
+    r'obsidian: \{ name: "Obsidian Armor Set".*?crystalline: \{ name: "Crystalline Armor',
+    'crystalline: { name: "Crystalline Armor',
+    L[13849],
+)
+L[13849] = (
+    L[13849].split('cobalt: { name: "Cobalt Armor Set"')[0]
+    + 'dragonite: { name: "Dragonite Armor Set"'
+    + L[13850].split('dragonite: { name: "Dragonite Armor Set"')[1]
+)
+cut(13850)
+sub(
+    14119,
+    r'accessory_bags: \{ name: "Accessory Bags", description: \[.*?\], crafting:',
+    'accessory_bags: { name: "Accessory Bags", description: ["Ring, Gloves, Cape, Talisman, Charm, Second Ring. Gloves and Charm are reserved."], crafting:',
+)
+# Exclude BR scripted secondary melee calls from the direct-hit pipeline.
+for line, entity in [(47513, "Z.target"), (48417, "t"), (50094, "s")]:
+    sub(line, re.escape(entity + ".applyDamage("), "secondaryDamage(" + entity + ",")
+L.append((tools / "bag.js").read_text())
+L.append(
+    (tools / "combat.js").read_text().replace("INTRINSIC_GEAR", json.dumps(intrinsic))
+)
 open("patched.js", "w").write("\n".join(L))

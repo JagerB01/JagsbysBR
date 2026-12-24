@@ -1,0 +1,16 @@
+{
+  "steel": { "armor": [3, 7, 5, 2], "toughness": 1, "role": "Melee" },
+  "crystalline": {
+    "armor": [3, 7, 5, 2],
+    "toughness": 1.5,
+    "role": "Ranged",
+    "intrinsic": "Shatterpoint"
+  },
+  "meteorite": {
+    "armor": [3, 8, 6, 3],
+    "toughness": 2.5,
+    "role": "Melee / ranged",
+    "intrinsic": "Momentum"
+  },
+  "dragonite": { "armor": [5, 12, 9, 4], "toughness": 5, "role": "Melee" }
+}

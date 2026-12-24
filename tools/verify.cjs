@@ -132,7 +132,7 @@ const acc = {
   Dn: [0, 1, 2, 3, 4, 5],
   De: class {
     hasItems(ids) {
-      return bag && ids.includes(3) ? [3] : [];
+      return bag && ids.includes(2) ? [2] : [];
     }
   },
   Mi: "5fs_br:",
@@ -186,10 +186,7 @@ for (const [i, tier] of [
   );
   assert.deepEqual(
     slots.map((x) => Object.keys(x)[0].split("@")[0]),
-    ["ring_1", "belt", "ring_2", "cape", "talisman_1", "talisman_2"].slice(
-      0,
-      i + 1,
-    ),
+    ["ring_1", "gloves", "cape", "talisman", "charm", "ring_2"].slice(0, i + 1),
   );
 }
 for (let f of fs.readdirSync("changes/BR_BP/items")) {
@@ -202,7 +199,7 @@ for (let f of fs.readdirSync("changes/BR_BP/items")) {
   for (let k of ["minecraft:damage", "minecraft:durability", "minecraft:icon"])
     assert.deepEqual(c[k], old[k]);
   if (id.startsWith("5fs_br:cape_of_")) assert.ok(!c["minecraft:wearable"]);
-  else if (/_(hammer|paxel)$/.test(id)) {
+  else if (/^5fs_br:[a-z]+_(hammer|paxel)$/.test(id)) {
     assert.doesNotMatch(
       JSON.stringify(c),
       /treeCapitator|is_pickaxe|is_axe|is_shovel|minecraft:digger|5fs_br:hammers/,
@@ -220,46 +217,6 @@ for (let f of fs.readdirSync("changes/BR_BP/items")) {
 console.log(
   "Crop maturity, simulated Atlas, cape and ring state, six bag layouts and equipment checks passed",
 );
-// Check migration without copying metadata or losing an item to a full inventory.
-const slotCode = code.slice(
-  code.indexOf("ic = class extends Xt"),
-  code.indexOf("\n  };", code.indexOf("ic = class extends Xt")) + 5,
-);
-const slotContext = { capeIds: require("./capes.json"), Xt: class {}, wy() {} };
-vm.runInNewContext(slotCode, slotContext, { timeout: 1000 });
-const capeSlot = new slotContext.ic("cape");
-const ring = { typeId: "5fs_br:rusted_ring_of_mana", customName: "preserve" };
-let inventory = [{}],
-  stored = ring;
-const event = {
-  slotIndex: 3,
-  item: ring,
-  player: {
-    getComponent: () => ({
-      container: { size: 1, getItem: (i) => inventory[i] },
-    }),
-  },
-  inGameEntity: {
-    getComponent: () => ({
-      container: {
-        moveItem(from, to) {
-          assert.equal(from, 3);
-          assert.equal(inventory[to], undefined);
-          inventory[to] = stored;
-          stored = undefined;
-        },
-      },
-    }),
-  },
-};
-capeSlot.onItemChange({}, event);
-assert.equal(stored, ring);
-inventory[0] = undefined;
-capeSlot.onItemChange({}, event);
-assert.equal(inventory[0], ring);
-assert.equal(stored, undefined);
-console.log("Full inventory and available slot migration passed");
-
 // Run the real HUD encoder through depletion, regen and a max mana change.
 const hudContext = {
   Na: class {
@@ -352,6 +309,7 @@ for (const f of removed) {
   );
 }
 const lang = read("changes/BR_RP/texts/en_US.lang");
+assert.match(lang, /quest.s2.q21.name=Talisman Time/);
 assert.match(lang, /quest.s3.q3.name=Marking Territory/);
 assert.match(lang, /item.5fs_br:cape_of_quarry=Cape of Quarry/);
 assert.doesNotMatch(
@@ -366,4 +324,321 @@ for (const f of [
   assert.doesNotMatch(JSON.stringify(parse(f)), /armor_hud|quarry/);
 console.log(
   "Retired HUD, machinery references, retained cosmetics and quest index checks passed",
+);
+
+const gearContext = {
+  capeIds: require("./capes.json"),
+  uc: {
+    "5fs_br:talisman_of_healing": "heal",
+    "5fs_br:talisman_of_location": "loc",
+  },
+  YC: "protection",
+  XC: "pet",
+  rhe: "unused",
+  Ze: {
+    component: "5fs_br:armorDefense",
+    physical: ["projectile"],
+    vanillaArmorStats: {},
+    protection: ["projectile"],
+    blastProtection: [],
+    fireProtection: [],
+    projectileProtection: [],
+    featherFalling: [],
+  },
+  X7e: class {
+    getEffect() {}
+    hasTag() {
+      return false;
+    }
+  },
+  De: class {
+    constructor(n) {
+      this.n = n;
+    }
+    getEntireEquipment() {
+      return new Map(this.n.gear.entries());
+    }
+  },
+  ure: { Mainhand: "Mainhand", Offhand: "Offhand" },
+  wM: { fall: "fall" },
+  Y7e: { Enchantable: "minecraft:enchantable" },
+  Ut: { clamp: (a, b, n) => Math.max(a, Math.min(b, n)) },
+  capeArmor: (n) => n.cape ?? 0,
+};
+load(
+  "bagKeys blockerId acceptsAccessory sortAccessories intrinsicGear brSlots intrinsicLevels intrinsicLore iV she secondaryDepth secondaryDamage createCombat shardBurst d_",
+  gearContext,
+);
+const g = gearContext;
+class Storage {
+  constructor(items) {
+    this.items = items;
+    this.size = items.length;
+  }
+  getItem(i) {
+    return this.items[i];
+  }
+  setItem(i, item) {
+    this.items[i] = item;
+  }
+  moveItem(i, j, to) {
+    assert.ok(this.items[i]);
+    assert.equal(to.items[j], undefined);
+    to.items[j] = this.items[i];
+    this.items[i] = undefined;
+  }
+  swapItems(i, j, to) {
+    [to.items[j], this.items[i]] = [this.items[i], to.items[j]];
+  }
+}
+const objects = [
+  "rusted_ring_of_mana",
+  "belt_of_spawning",
+  "worn_ring_of_mana",
+  "cape_of_furnace",
+  "talisman_of_healing",
+  "talisman_of_location",
+].map((id, i) => ({
+  typeId: "5fs_br:" + id,
+  uid: i,
+  metadata: { nameTag: "custom" + i },
+}));
+for (let limit = 1; limit <= 6; limit++) {
+  const storage = new Storage([
+      ...objects.slice(0, limit),
+      ...Array(6 - limit).fill(undefined),
+    ]),
+    inv = new Storage([{}]);
+  g.sortAccessories(storage, inv, limit);
+  assert.equal(storage.items.filter(Boolean).length, limit);
+  const free = new Storage(new Array(6));
+  for (let i = 0; i < 3; i++)
+    assert.equal(g.sortAccessories(storage, free, limit), false);
+  const all = [...storage.items, ...free.items].filter(Boolean);
+  assert.equal(all.length, limit);
+  for (const item of objects.slice(0, limit))
+    assert.equal(all.filter((x) => x === item).length, 1);
+  assert.equal(storage.items[1], undefined);
+  if (limit >= 4) assert.equal(storage.items[2], objects[3]);
+  if (limit >= 5) assert.equal(storage.items[3], objects[4]);
+  if (limit === 6) assert.equal(storage.items[5], objects[2]);
+}
+assert(!g.acceptsAccessory("charm", { typeId: "5fs_br:charm_of_cow" }));
+assert(!g.acceptsAccessory("gloves", objects[1]));
+for (const kind of ["gloves", "charm"])
+  assert(
+    g.acceptsAccessory(kind, {
+      typeId: "future:wearable",
+      hasTag: (t) => t === "5fs_br:wearable_" + kind,
+    }),
+  );
+const defs = {};
+for (const f of fs.readdirSync("changes/BR_BP/items")) {
+  const item = parse("BR_BP/items/" + f)["minecraft:item"];
+  defs[item.description.identifier] = item;
+}
+const pieces = ["helmet", "chestplate", "leggings", "boots"],
+  slots = ["Head", "Chest", "Legs", "Feet"];
+function wear(material, i) {
+  const typeId = "5fs_br:" + material + "_" + pieces[i],
+    params = defs[typeId].components["5fs_br:armorDefense"];
+  return {
+    typeId,
+    getComponent: (key) =>
+      key === g.Ze.component
+        ? { isValid: true, customComponentParameters: { params } }
+        : undefined,
+  };
+}
+for (const [name, armor, tough] of [
+  ["steel", 17, 4],
+  ["crystalline", 17, 6],
+  ["meteorite", 20, 10],
+  ["dragonite", 30, 20],
+]) {
+  const player = new g.X7e();
+  player.gear = pieces.map((_, i) => wear(name, i));
+  assert.equal(
+    player.gear.reduce(
+      (s, p) =>
+        s +
+        p.getComponent(g.Ze.component).customComponentParameters.params.armor,
+      0,
+    ),
+    armor,
+  );
+  for (const piece of player.gear)
+    assert.equal(
+      piece.getComponent(g.Ze.component).customComponentParameters.params
+        .toughness,
+      tough / 4,
+    );
+  for (const damage of [10, 64, 100])
+    for (const cape of [0, 1]) {
+      player.cape = cape;
+      const e = {
+        damage,
+        hurtEntity: player,
+        damageSource: { cause: "projectile" },
+      };
+      g.d_.handleIncomingDamage(e);
+      const expected =
+        damage *
+        (1 -
+          Math.min(
+            20,
+            Math.max(
+              (armor + cape) / 5,
+              armor + cape - (4 * damage) / (8 + tough),
+            ),
+          ) /
+            25);
+      assert(Math.abs(e.damage - expected) < 0.003);
+    }
+}
+for (const name of ["obsidian", "cobalt"])
+  for (const part of pieces)
+    assert.equal(
+      defs["5fs_br:" + name + "_" + part].description.menu_category.category,
+      "none",
+    );
+const playerGear = {
+  Head: wear("crystalline", 0),
+  Chest: wear("meteorite", 1),
+  Legs: wear("crystalline", 2),
+  Feet: wear("meteorite", 3),
+};
+const playerA = {
+  id: "a",
+  typeId: "minecraft:player",
+  isValid: true,
+  getComponent: () => ({ getEquipment: (k) => playerGear[k] }),
+};
+assert.deepEqual(
+  { ...g.intrinsicLevels(playerA) },
+  { Shatterpoint: 2, Momentum: 2 },
+);
+const lines = [];
+g.intrinsicLore(playerGear.Head, lines);
+assert.deepEqual(
+  g.iV([...lines, ...lines], lines).join(),
+  "§r§7Shatterpoint I",
+);
+const playerB = { ...playerA, id: "b" },
+  enemy = { id: "e", isValid: true },
+  other = { id: "f", isValid: true };
+const clock = {
+  currentTick: 0,
+  run() {},
+  runTimeout() {
+    return 1;
+  },
+  clearRun() {},
+};
+const bursts = [],
+  marks = [];
+let testCombat = g.createCombat(
+  clock,
+  g.intrinsicLevels,
+  (a, t, d) => bursts.push([a.id, t.id, d]),
+  (t, c) => marks.push(c),
+);
+function strike(
+  amount,
+  victim = enemy,
+  cause = "projectile",
+  source = playerA,
+  shot,
+) {
+  clock.currentTick++;
+  const ev = {
+    damage: amount,
+    hurtEntity: victim,
+    damageSource: { cause, damagingEntity: source, damagingProjectile: shot },
+  };
+  testCombat.before(ev);
+  testCombat.after(ev);
+  testCombat.after(ev);
+  return ev.damage;
+}
+for (let lvl = 1; lvl <= 4; lvl++) {
+  testCombat.remove("a");
+  slots.forEach(
+    (s, i) => (playerGear[s] = wear(i < lvl ? "crystalline" : "steel", i)),
+  );
+  for (const amount of [2, 6, 10, 14]) strike(amount);
+  assert.equal(bursts.at(-1)[2], 4 * lvl);
+  slots.forEach(
+    (s, i) => (playerGear[s] = wear(i < lvl ? "meteorite" : "steel", i)),
+  );
+  strike(20, enemy, "entityAttack");
+  assert(Math.abs(strike(20, other) - (20 + lvl)) < 1e-8);
+  assert.equal(strike(20), 20);
+  assert(Math.abs(strike(20, other, "entityAttack") - (20 + lvl)) < 1e-8);
+}
+assert.equal(bursts.length, 4);
+const arrows = [1, 2, 3].map((id) => ({
+  id,
+  isValid: true,
+  hasComponent: () => true,
+}));
+arrows.forEach(testCombat.spawn);
+assert.equal(strike(10, enemy, "projectile", playerA, arrows[0]), 12);
+assert.equal(strike(10, other, "entityAttack"), 12);
+for (const shot of arrows)
+  assert.equal(strike(10, other, "projectile", playerA, shot), 10);
+clock.currentTick += 200;
+assert.equal(strike(10), 10);
+slots.forEach(
+  (s, i) => (playerGear[s] = wear(i < 2 ? "crystalline" : "meteorite", i)),
+);
+testCombat.remove("a");
+strike(10, enemy, "entityAttack");
+assert.equal(strike(10), 11);
+strike(0, other);
+strike(1, other, "magic");
+strike(10);
+strike(10);
+strike(4, other, "projectile", playerB);
+assert.equal(bursts.length, 4);
+strike(10);
+assert.equal(bursts.at(-1)[2], 10.25);
+strike(4);
+strike(4, other);
+strike(4);
+strike(4);
+clock.currentTick += 200;
+strike(4);
+strike(4);
+testCombat.remove(enemy.id);
+strike(4);
+strike(4);
+assert.equal(bursts.length, 5);
+const hits = [];
+function mob(id) {
+  return {
+    id,
+    location: {},
+    isValid: true,
+    getComponent() {},
+    applyDamage(d, o) {
+      hits.push([id, d, o.cause]);
+    },
+  };
+}
+const primary = mob("primary");
+primary.dimension = {
+  spawnParticle() {},
+  getEntities(opts) {
+    assert.equal(opts.maxDistance, 3);
+    return [primary, mob("splash"), mob("a")];
+  },
+};
+g.shardBurst(playerA, primary, 8);
+assert.deepEqual(hits, [
+  ["primary", 8, "override"],
+  ["splash", 8, "override"],
+]);
+console.log(
+  "Six-tier migration, native BR mitigation, intrinsic levels, attack styles, multiplayer, expiry, volley and splash tests passed",
 );

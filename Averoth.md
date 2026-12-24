@@ -1,6 +1,6 @@
-# Averoth — Bedrock Reimagined 1.1.3 test build
+# Averoth — Bedrock Reimagined 1.1.4 test build
 
-See the [second pass report](Pass2.md) for current changes and compatibility. Use a fresh world for this build. The pack retains its original UUIDs and requires Bedrock 1.26.50 or newer. Enable the BR behavior and resource packs together.
+See the [equipment report](Equipment.md) for current changes and compatibility and the [previous report](Pass2.md) for 1.1.3. Use a fresh world for this build. The pack retains its original UUIDs and requires Bedrock 1.26.50 or newer. Enable the BR behavior and resource packs together.
 
 ## Changes
 
@@ -21,7 +21,7 @@ Terrain rays for unexplored chunks, Atlas tile generation, inventory lore checks
 
 ## Accessory migration
 
-The six physical positions unlock in order, one per tier from Common to Legendary. They hold ring, belt, ring, cape, talisman and talisman. The Epic slot is index 3, previously keyed ring_1. Index 2 is the Rare ring and is preserved. Spawn reconciliation clears the former third ring bonus once. Open the bag to recover the physical ring. A native slot move uses an empty inventory space. With a full inventory the item remains in the bag for manual retrieval. The physical bag is required. Existing bag storage, upgrade identity, keep-on-death handling and backup format are retained.
+Open existing bags with free inventory space. Slots now unlock in order from Ring through Gloves, Cape, Talisman, Charm and Second Ring. Gloves and Charm are reserved. See [migration details](Equipment.md#migration).
 
 All 68 standalone capes use a synced player property and original geometry, animation and texture frames. The scripted damage and numeric armor paths add one armor and zero toughness. Legacy fused chestplates are left intact and suppress the bag cape to prevent stacking. Remove any previously worn standalone cape before upgrading if possible. Test old chest equipment on a backup. The removed climate mechanics no longer supply climate benefits. No other independent standalone cape effects were identified in the provided scripts. The Actions & Stuff compatibility subpack and other packs replacing the player, HUD or render controllers may hide the cape or HUD. MineScape and the remaining Jagsby packs were not supplied.
 
