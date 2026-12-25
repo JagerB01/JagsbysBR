@@ -15,8 +15,8 @@ from nbtlib import Byte, Int
 
 TOOLS = Path(__file__).resolve().parent
 PACKS = ("BR_BP", "BR_RP", "Bedrock_Reimagined_RP")
-VERSION = (1, 1, 14)
-VISUALS_VERSION = (1, 0, 417)
+VERSION = (1, 1, 15)
+VISUALS_VERSION = (1, 0, 418)
 PACK_ROLES = dict(zip(PACKS, ("Behavior", "Resources", "Optional Visuals")))
 HEAD_WALL = "5fs_br:head_wall"
 FACE = "minecraft:block_face"
@@ -102,7 +102,7 @@ def safe_property(name, preview=False):
     return f"(({missing}) ? 0 : q.property({name}))"
 
 
-def repair_player(text, core):
+def repair_player(text):
     # Use one read per frame for cape visibility across all cape controllers.
     cape = "'5fs_br:bag_cape'"
     text = ACTOR_PROPERTY.sub(
@@ -121,7 +121,7 @@ def repair_player(text, core):
         f"v.{name} = 0;"
         for name in ("mainhand_map_or_photo", "offhand_map_or_photo", "two_handed_map")
     )
-    if core and "v.br_bag_cape" in text:
+    if "v.br_bag_cape" in text:
         initial.append("v.br_bag_cape = 0;")
         scripts["pre_animation"].insert(
             0, f"v.br_bag_cape = {safe_property(cape, preview=True)};"
@@ -170,7 +170,7 @@ def repair_molang(root):
                 "player.json",
                 "player.entity.json",
             ):
-                text = repair_player(text, core=pack == "BR_RP")
+                text = repair_player(text)
                 player_definitions += 1
             if "entity" in relative.parts and path.name in (
                 "horse_v4.entity.json",
