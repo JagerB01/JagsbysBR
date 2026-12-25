@@ -15,7 +15,9 @@ from nbtlib import Byte, Int
 
 TOOLS = Path(__file__).resolve().parent
 PACKS = ("BR_BP", "BR_RP", "Bedrock_Reimagined_RP")
-VERSION = (1, 1, 10)
+VERSION = (1, 1, 11)
+VISUALS_VERSION = (1, 0, 414)
+PACK_ROLES = dict(zip(PACKS, ("Behavior", "Resources", "Optional Visuals")))
 HEAD_WALL = "5fs_br:head_wall"
 FACE = "minecraft:block_face"
 ROTATION = "minecraft:sixteen_way_rotation"
@@ -122,7 +124,9 @@ def repair_molang(root):
     )
 
 
-def version_manifest(path, version_parts=VERSION):
+def version_manifest(path):
+    pack = path.parent.name
+    version_parts = VISUALS_VERSION if pack == PACKS[-1] else VERSION
     manifest = json.loads(path.read_text(encoding="utf-8-sig"))
     format_version = manifest["format_version"]
     version = (
@@ -131,6 +135,8 @@ def version_manifest(path, version_parts=VERSION):
         else ".".join(map(str, version_parts))
     )
     manifest["header"]["version"] = version
+    release = ".".join(map(str, VERSION))
+    manifest["header"]["name"] = f"Averoth BR {release} | HUD v5 ({PACK_ROLES[pack]})"
     for dependency in manifest.get("dependencies", []):
         if "uuid" in dependency:
             dependency["version"] = version
@@ -150,9 +156,8 @@ def main(source, output):
         patch_script(behavior)
         changed = remap_templates(behavior, definitions)
         repair_molang(root)
-        for pack in PACKS[:2]:
+        for pack in PACKS:
             version_manifest(root / pack / "manifest.json")
-        version_manifest(root / PACKS[-1] / "manifest.json", (1, 0, 413))
         staged = root / output.name
         with ZipFile(staged, "w") as result:
             for pack in PACKS:

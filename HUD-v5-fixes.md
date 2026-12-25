@@ -1,4 +1,6 @@
-# Averoth BR 1.1.10
+# Averoth BR 1.1.11
+
+This release gives the three packs matching in-game build names and separate Behavior, Resources and Optional Visuals labels. The fixes below carry forward from 1.1.10.
 
 Built from the uploaded HUD v5 BR Only archive, whose BR manifests were at 1.1.9. See `tools/build-hud-v5.py` for the reproducible patch. Pass the reassembled original archive and the desired output filename. The builder checks the source hash before applying changes.
 
