@@ -15,8 +15,8 @@ from nbtlib import Byte, Int
 
 TOOLS = Path(__file__).resolve().parent
 PACKS = ("BR_BP", "BR_RP", "Bedrock_Reimagined_RP")
-VERSION = (1, 1, 13)
-VISUALS_VERSION = (1, 0, 416)
+VERSION = (1, 1, 14)
+VISUALS_VERSION = (1, 0, 417)
 PACK_ROLES = dict(zip(PACKS, ("Behavior", "Resources", "Optional Visuals")))
 HEAD_WALL = "5fs_br:head_wall"
 FACE = "minecraft:block_face"
@@ -89,38 +89,104 @@ def remap_templates(behavior, definitions):
     return changed
 
 
-def repair_molang(root):
-    """Scope the null fallback to the owning entity and supply player render inputs."""
-    owner_fallback = re.compile(
-        r"(c\.owning_entity\s*->\s*)(v\.(?:actions_and_stuff|attack_time)\s*\?\?\s*0(?:\.0)?)"
+OWNER_FALLBACK = re.compile(
+    r"c\.owning_entity\s*->\s*v\.(actions_and_stuff|attack_time)\s*\?\?\s*0(?:\.0)?"
+)
+ACTOR_PROPERTY = re.compile(r"(?:q|query)\.property\(('5fs_br:[^']+')\)")
+
+
+def safe_property(name, preview=False):
+    missing = f"!q.has_property({name})"
+    if preview:
+        missing = f"q.is_in_ui || (v.is_paperdoll ?? 0) || !q.is_alive || {missing}"
+    return f"(({missing}) ? 0 : q.property({name}))"
+
+
+def repair_player(text, core):
+    # Use one read per frame for cape visibility across all cape controllers.
+    cape = "'5fs_br:bag_cape'"
+    text = ACTOR_PROPERTY.sub(
+        lambda match: (
+            "v.br_bag_cape"
+            if match[1] == cape
+            else safe_property(match[1], preview=True)
+        ),
+        text,
     )
-    actor_property = re.compile(r"(?:q|query)\.property\('5fs_br:[^']+'\)")
+    player = json.loads(text)
+    scripts = player["minecraft:client_entity"]["description"]["scripts"]
+    initial = scripts.setdefault("initialize", [])
+    # The vanilla renderer reads these even with map items disabled.
+    initial.extend(
+        f"v.{name} = 0;"
+        for name in ("mainhand_map_or_photo", "offhand_map_or_photo", "two_handed_map")
+    )
+    if core and "v.br_bag_cape" in text:
+        initial.append("v.br_bag_cape = 0;")
+        scripts["pre_animation"].insert(
+            0, f"v.br_bag_cape = {safe_property(cape, preview=True)};"
+        )
+    return json.dumps(player, indent=2) + "\n"
+
+
+def weapon_expressions(text, actions_and_stuff):
+    def replace(match):
+        if match[1] == "actions_and_stuff":
+            return "1.0" if actions_and_stuff else "0.0"
+        # Bedrock accepts a direct query or variable on an arrow's right side.
+        return (
+            "(c.owning_entity -> q.is_alive ? (c.owning_entity -> v.attack_time) : 0.0)"
+        )
+
+    return OWNER_FALLBACK.sub(replace, text)
+
+
+def repair_molang(root):
     expressions = 0
     player_definitions = 0
+    horse_definitions = 0
     for pack in PACKS[1:]:
-        for path in (root / pack).rglob("*.json"):
+        resource = root / pack
+        # Snapshot paths before creating compatibility overrides.
+        for path in sorted(resource.rglob("*.json")):
+            relative = path.relative_to(resource)
             original = path.read_text(encoding="utf-8")
-            text, count = owner_fallback.subn(r"(\1(\2))", original)
-            expressions += count
+            text = original
+            matches = list(OWNER_FALLBACK.finditer(original))
+            if matches:
+                expressions += len(matches)
+                in_as_subpack = "actions_and_stuff" in relative.parts
+                text = weapon_expressions(text, in_as_subpack)
+                if (
+                    pack == "BR_RP"
+                    and relative.parts[0] in ("animations", "attachables")
+                    and any(match[1] == "actions_and_stuff" for match in matches)
+                ):
+                    override = resource / "subpacks/actions_and_stuff" / relative
+                    if not override.exists():
+                        override.parent.mkdir(parents=True, exist_ok=True)
+                        override.write_text(weapon_expressions(original, True))
             if path.parent.name == "entity" and path.name in (
                 "player.json",
                 "player.entity.json",
             ):
-                text = actor_property.sub(
-                    lambda match: f"(q.is_in_ui ? 0 : {match[0]})", text
-                )
-                player = json.loads(text)
-                scripts = player["minecraft:client_entity"]["description"]["scripts"]
-                # BR has disabled maps. Vanilla still reads these render inputs.
-                for name in ("offhand_map_or_photo", "two_handed_map"):
-                    scripts.setdefault("initialize", []).append(f"v.{name} = 0;")
-                text = json.dumps(player, indent=2) + "\n"
+                text = repair_player(text, core=pack == "BR_RP")
                 player_definitions += 1
+            if "entity" in relative.parts and path.name in (
+                "horse_v4.entity.json",
+                "zombie_horse.json",
+                "zombie_horse.entity.json",
+            ):
+                text, changed = ACTOR_PROPERTY.subn(
+                    lambda match: safe_property(match[1]), text
+                )
+                horse_definitions += bool(changed)
             if text != original:
                 path.write_text(text)
-    assert expressions and player_definitions == 5
+    assert expressions and player_definitions == 5 and horse_definitions == 6
     print(
-        f"Repaired {expressions} Molang owner expressions and {player_definitions} player definitions."
+        f"Repaired {expressions} weapon expressions, {player_definitions} player definitions "
+        f"and {horse_definitions} horse definitions."
     )
 
 
@@ -129,9 +195,11 @@ def font_compatible_text(data, accessory_tooltips=False):
     lines = data.splitlines(keepends=True)
     if accessory_tooltips:
         lines = [
-            line.replace(" • ".encode(), b", ")
-            if re.match(rb"(?:tile|item)\.5fs_br:\w+_accessory_bag\.tooltip=", line)
-            else line
+            (
+                line.replace(" • ".encode(), b", ")
+                if re.match(rb"(?:tile|item)\.5fs_br:\w+_accessory_bag\.tooltip=", line)
+                else line
+            )
             for line in lines
         ]
     return (
@@ -212,6 +280,10 @@ def main(source, output):
                             updated.writestr(file, b"")
                         else:
                             updated.write(target, file.filename)
+                    for target in sorted((root / pack).rglob("*")):
+                        key = target.relative_to(root / pack).as_posix()
+                        if target.is_file() and key not in original.NameToInfo:
+                            updated.write(target, key)
                 result.write(root / name, name)
         with ZipFile(staged) as result:
             assert result.testzip() is None
