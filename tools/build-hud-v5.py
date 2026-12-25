@@ -15,8 +15,8 @@ from nbtlib import Byte, Int
 
 TOOLS = Path(__file__).resolve().parent
 PACKS = ("BR_BP", "BR_RP", "Bedrock_Reimagined_RP")
-VERSION = (1, 1, 12)
-VISUALS_VERSION = (1, 0, 415)
+VERSION = (1, 1, 13)
+VISUALS_VERSION = (1, 0, 416)
 PACK_ROLES = dict(zip(PACKS, ("Behavior", "Resources", "Optional Visuals")))
 HEAD_WALL = "5fs_br:head_wall"
 FACE = "minecraft:block_face"
@@ -124,6 +124,35 @@ def repair_molang(root):
     )
 
 
+def font_compatible_text(data, accessory_tooltips=False):
+    """Use separators covered by BR's bitmap font without altering alphabets or icons."""
+    lines = data.splitlines(keepends=True)
+    if accessory_tooltips:
+        lines = [
+            line.replace(" • ".encode(), b", ")
+            if re.match(rb"(?:tile|item)\.5fs_br:\w+_accessory_bag\.tooltip=", line)
+            else line
+            for line in lines
+        ]
+    return (
+        b"".join(lines)
+        .replace("•".encode(), b"-")
+        .replace("—".encode(), b"-")
+        .replace(rb"\u2022", b"-")
+        .replace(rb"\u2014", b"-")
+    )
+
+
+def normalize_font_text(root):
+    entries = [(root / "BR_BP/scripts/imports.js", False)]
+    entries += [(entry, True) for entry in (root / "BR_RP/texts").glob("*.lang")]
+    for path, accessory_tooltips in entries:
+        before = path.read_bytes()
+        after = font_compatible_text(before, accessory_tooltips)
+        if before != after:
+            path.write_bytes(after)
+
+
 def optional_visuals_font():
     """Use the bitmap font shipped with the original Optional Visuals pack."""
     source = TOOLS.parent / "Bedrock_Reimagined_v1.1.mcaddon"
@@ -164,6 +193,7 @@ def main(source, output):
         patch_script(behavior)
         changed = remap_templates(behavior, definitions)
         repair_molang(root)
+        normalize_font_text(root)
         font = root / PACKS[-1] / "font/default8.png"
         font.parent.mkdir(exist_ok=True)
         font.write_bytes(optional_visuals_font())

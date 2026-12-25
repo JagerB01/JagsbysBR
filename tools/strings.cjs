@@ -21,7 +21,7 @@ const bagSlots = [
   "Second Ring",
 ];
 const bag =
-  "Keep the Accessory Bag in your inventory. Each tier adds one slot.\\nCommon • Ring\\nUncommon • Gloves (reserved)\\nRare • Cape\\nEpic • Talisman\\nMythical • Charm (reserved)\\nLegendary • Second Ring\\nCapes grant 1 armor and 0 toughness. Mob charms still work in the Charm Beacon.";
+  "Keep the Accessory Bag in your inventory. Each tier adds one slot.\\nCommon - Ring\\nUncommon - Gloves (reserved)\\nRare - Cape\\nEpic - Talisman\\nMythical - Charm (reserved)\\nLegendary - Second Ring\\nCapes grant 1 armor and 0 toughness. Mob charms still work in the Charm Beacon.";
 const replacements = {
   "tip.block_placed.jeweling_station":
     "Rare bags add the cape slot. Legendary bags hold a second ring.",
@@ -105,13 +105,13 @@ for (let line of read(dir + "en_US.lang").split(/\r?\n/)) {
     let id = k.slice(12, -8),
       s;
     if (id.startsWith("cape_of_"))
-      s = "Rare+ Accessory Bag • Cape slot\\n§7+1 armor • 0 toughness";
+      s = "Rare+ Accessory Bag - Cape slot\\n§7+1 armor - 0 toughness";
     else if (/_(hammer|paxel)$/.test(id) && !id.includes("chestplate"))
       s = [
         "Melee weapon",
         ...v.split("\\n").filter((t) => /fire immune|trade|cannot be/i.test(t)),
       ].join("\\n");
-    else if (id.endsWith("_scythe")) s = "Sweep attack • Harvest mature crops";
+    else if (id.endsWith("_scythe")) s = "Sweep attack - Harvest mature crops";
     else if (
       /_ring_of_(lava|frostbite|thirst)$|talisman_of_the_flames/.test(id)
     )
@@ -127,10 +127,10 @@ for (let line of read(dir + "en_US.lang").split(/\r?\n/)) {
       const tier = bagTiers.indexOf(id.split("_")[0]);
       if (tier >= 0)
         s =
-          bagSlots.slice(0, tier + 1).join(" • ") +
+          bagSlots.slice(0, tier + 1).join(", ") +
           (tier > 0 ? "\\n§8* Reserved for future wearables" : "");
     } else if (/^belt_of_(de)?spawning$/.test(id))
-      s = "Legacy belt • No equipment slot. Open to recover stored mob charms.";
+      s = "Legacy belt - No equipment slot. Open to recover stored mob charms.";
     const piece = /^(\w+?)_(helmet|chestplate|leggings|boots)$/.exec(id);
     if (piece && armorSets[piece[1]]) {
       const set = armorSets[piece[1]];
@@ -200,9 +200,9 @@ for (let line of read(dir + "en_US.lang").split(/\r?\n/)) {
     if (guide[2] === "abilities") {
       out =
         set.role +
-        " • " +
+        " - " +
         total +
-        " armor • " +
+        " armor - " +
         4 * set.toughness +
         " toughness";
       if (set.intrinsic === "Shatterpoint")

@@ -1,6 +1,6 @@
-# Averoth BR 1.1.12
+# Averoth BR 1.1.13
 
-The Optional Visuals pack restores the original BR bitmap font for standard text, including item tooltips. Enable Optional Visuals to use the font. If another enabled pack also supplies the standard font, Minecraft uses the one with higher priority. All three pack names display 1.1.12.
+The Optional Visuals pack restores the original BR bitmap font for standard text, including item tooltips. Enable Optional Visuals to use the font. If another enabled pack also supplies the standard font, Minecraft uses the one with higher priority. The build uses separators supported by the BR font in item tooltips, guides, and scripted text. The Accessory Bag uses commas between its slots. Translated letters and custom HUD icons are preserved. All three pack names display 1.1.13.
 
 Built from the uploaded HUD v5 BR Only archive, whose BR manifests were at 1.1.9. See `tools/build-hud-v5.py` for the reproducible patch. Pass the reassembled original archive and the desired output filename. The builder checks the source hash before applying changes.
 
