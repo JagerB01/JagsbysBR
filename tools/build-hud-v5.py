@@ -15,8 +15,8 @@ from nbtlib import Byte, Int
 
 TOOLS = Path(__file__).resolve().parent
 PACKS = ("BR_BP", "BR_RP", "Bedrock_Reimagined_RP")
-VERSION = (1, 1, 11)
-VISUALS_VERSION = (1, 0, 414)
+VERSION = (1, 1, 12)
+VISUALS_VERSION = (1, 0, 415)
 PACK_ROLES = dict(zip(PACKS, ("Behavior", "Resources", "Optional Visuals")))
 HEAD_WALL = "5fs_br:head_wall"
 FACE = "minecraft:block_face"
@@ -124,6 +124,14 @@ def repair_molang(root):
     )
 
 
+def optional_visuals_font():
+    """Use the bitmap font shipped with the original Optional Visuals pack."""
+    source = TOOLS.parent / "Bedrock_Reimagined_v1.1.mcaddon"
+    with ZipFile(source) as addon:
+        with ZipFile(BytesIO(addon.read(PACKS[-1] + ".mcpack"))) as visuals:
+            return visuals.read("font/default8.png")
+
+
 def version_manifest(path):
     pack = path.parent.name
     version_parts = VISUALS_VERSION if pack == PACKS[-1] else VERSION
@@ -156,6 +164,9 @@ def main(source, output):
         patch_script(behavior)
         changed = remap_templates(behavior, definitions)
         repair_molang(root)
+        font = root / PACKS[-1] / "font/default8.png"
+        font.parent.mkdir(exist_ok=True)
+        font.write_bytes(optional_visuals_font())
         for pack in PACKS:
             version_manifest(root / pack / "manifest.json")
         staged = root / output.name
