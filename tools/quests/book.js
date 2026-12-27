@@ -82,7 +82,7 @@ function bqCredited(player) {
   Jr.get(player.id) && brewClaimAll(player);
 }
 function brewClaim(player, quest) {
-  if (!player.isValid || bqStatus(player, quest) !== "completed") return false;
+  if (!player.isValid || player.hasTag("mm:exp_member") || bqStatus(player, quest) !== "completed") return false;
   let claimed = bqClaimed(player);
   claimed.add(quest.id), bqWrite(player, BQ_CLAIMED, claimed);
   player.sendMessage(c("ui.quest.rewards_header"));
@@ -91,7 +91,13 @@ function brewClaim(player, quest) {
   player.sendMessage(c("ui.quest.rewards_footer")), player.playSound("random.levelup", { volume: 0.7, pitch: 1.2 });
   return true;
 }
+// During an Alterrealm run rewards wait: a lost run takes back experience and items
+bqSystem.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
+  let player = id === "mm:exp_done" && bqWorld.getAllPlayers().find((one) => one.id === message);
+  player && Jr.get(player.id) && brewClaimAll(player);
+}, { namespaces: ["mm"] });
 function brewClaimAll(player) {
+  if (player.hasTag("mm:exp_member")) return;
   let ready = [...bqQuests.values()].filter((quest) => bqStatus(player, quest) === "completed");
   if (ready.length < 4) return ready.forEach((quest) => brewClaim(player, quest));
   let claimed = bqClaimed(player), xp = 0;
@@ -203,6 +209,7 @@ function brewOpen(player, section, index) {
     if (canceled || !player.isValid) return;
     if (pick < 10) return brewOpen(player, pick);
     if (pick < 12) return brewOpen(player, (section + (pick === 10 ? 9 : 1)) % 10);
+    if (pick === 12 && player.hasTag("mm:exp_member")) return player.setActionBar("\xA7cClaim rewards after your Alterrealm run.");
     if (pick === 12) return brewClaim(player, quest) ? brewOpen(player, section) : player.setActionBar(c(status[index] === "claimed" ? "ui.quest.claimed_msg" : "ui.quest.not_completed_msg"));
     if (order[pick - 13] !== void 0) brewOpen(player, section, order[pick - 13]);
   });
