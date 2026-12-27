@@ -77,7 +77,7 @@ q("gear_chisel", "Crystalline Chisel", "Craft it with a Crystalline Ingot and a 
 q("gear_shrink", "Shrinkify Wand", "Makes things small. Craft it with an amethyst shard, a Crystalline Ingot and a Steel Rod.", BR+"shrinkify_wand", N)
 q("gear_grinder", "Ore Grinder", "Grinds ore into dust, so you get more from every ore.", BR+"ore_grinder", N)
 q("gear_worn_ring", "Worn Ring", "Upgrade a ring twice at the Jeweling Station. Any Worn, Chipped or Pristine ring counts.", [f"{BR}{t}_ring_of_{r}" for t in "worn chipped pristine".split() for r in RINGS], H, "i:5fs_br:worn_ring_of_health")
-q("gear_smithing", "Careful Strikes", "Your first Smithing perk. Half the time, an anvil you use takes no damage.", lvl("smithing", 46), H, "textures/ui/quest_block_renders/forge")
+q("gear_smithing", "Careful Strikes", "Careful Strikes, your first Smithing perk. Half the time, an anvil you use takes no damage.", lvl("smithing", 46), H, "textures/ui/quest_block_renders/forge")
 q("gear_obsidian_pickaxe", "Obsidian Pickaxe", "Needed to mine most Nether blocks. Diamond is not enough.", BR+"obsidian_pickaxe", N)
 q("gear_torch_wand", "Torch Wand", "Uses mana to light things up. Craft it with a Bottle o' Mana, a stick and a torch.", BR+"torch_wand", N)
 q("gear_netherite_pickaxe", "Netherite Pickaxe", "Needed to mine cobalt in the brimstone deep in the Nether.", V+"netherite_pickaxe", H)
@@ -108,13 +108,13 @@ q("farm_savanna", "Savanna Harvest", "Wild seeds from the savanna grow these.", 
 q("farm_jungle", "Jungle Harvest", "Wild seeds from the jungle grow these.", [crop("Ginger","ginger"),crop("Eggplant","eggplant"),crop("Spinach","spinach"),crop("Passion Fruit","passionfruit"),crop("Avocado","fruit_avocado")], N, "textures/items/melon")
 q("farm_taiga", "Taiga Harvest", "Wild seeds from the taiga grow these.", [crop("Broccoli","broccoli"),crop("Garlic","garlic"),crop("Lettuce","lettuce"),crop("Red Onion","onions_red"),crop("Pear","fruit_pear")], N, "textures/items/beetroot")
 q("farm_water", "Damp and Mushroomy", "These grow in water or in the dark.", [crop("Lotus","lotus"),crop("Taro","taro"),crop("Water Chestnut","water_chestnut"),crop("Shiitake","shiitake")], N, "textures/blocks/mushroom_brown")
-q("farm_level_42", "Gentle Tread", "A Farming perk. You no longer trample farmland.", lvl("farming", 42), H, "textures/items/iron_hoe")
+q("farm_level_42", "Gentle Tread", "Gentle Tread, a Farming perk. You no longer trample farmland.", lvl("farming", 42), H, "textures/items/iron_hoe")
 q("farm_hen_house", "Hen House", "Collects eggs from chickens nearby. Craft it with planks, wooden slabs and an egg.", "i:jagsby:hen_house", E)
 q("farm_apiary", "Apiary Cap", "Goes on top of a beehive and lets you harvest it with ease.", "i:apiary:cap", E, "textures/items/honeycomb")
 q("farm_tap", "Maple Tree Tap", "Put it on a maple tree to collect sap. Takes a hopper, Maple Planks and Maple Slabs.", BR+"maple_tree_tap", N)
-q("farm_syrup", "Maple Syrup", "Made from the sap your tap collects.", BR+"maple_syrup", E)
+q("farm_syrup", "Maple Syrup", "Maple syrup is made from the sap your tap collects.", BR+"maple_syrup", E)
 q("farm_bonemeal", "Infused Bone Meal", "Grows crops and saplings at once. Craft it with bone meal and sap.", BR+"infused_bonemeal", E)
-q("farm_pumpkin", "Giant Pumpkin", "Found and grown in the Redwood Forest.", BR+"giant_pumpkin", N)
+q("farm_pumpkin", "Giant Pumpkin", "Giant Pumpkins are found and grown in the Redwood Forest.", BR+"giant_pumpkin", N)
 q("cook_mill", "Millstone", "Grinds grain into flour. Place one or grind something in it.", ["p:sgs_farm:fun_millstone", CF+"fun_millstone", "m:station:mill"], E, "textures/blocks/grindstone_round")
 q("cook_flour", "Bread Flour", "Grind grain in the Millstone.", CF+"flour_bread", E, "textures/items/sugar")
 q("cook_board", "Chopping Board", "Goes on a prep table. Most recipes start here.", ["p:sgs_farm:fun_chop_board", CF+"fun_chop_board", "m:station:chop"], E, "textures/items/iron_axe")
@@ -126,9 +126,9 @@ def dish(qid, name, text, sid, xp, icon): q(qid, name, text, [f"{CF}{sid}", f"m:
 dish("cook_loaf", "Bread Loaf", "Bake bread dough in the oven.", "bread_loaf", E, "textures/items/bread")
 dish("cook_orange_juice", "Orange Juice", "Press oranges in the Fruit Press.", "juice_orange", E, "textures/items/potion_bottle_healthBoost")
 dish("cook_jam", "Strawberry Jam", "Boil strawberries in a pot.", "jam_strawberry", E, "textures/items/sweet_berries")
-dish("cook_stew", "Beef Stew", "A pot meal.", "stew_beef", N, "textures/items/rabbit_stew")
+dish("cook_stew", "Beef Stew", "A beef stew, made in a pot.", "stew_beef", N, "textures/items/rabbit_stew")
 dish("cook_cheese", "Cheese Wheel", "Made from milk in a pot.", "cheese_wheel", E, "textures/items/bucket_milk")
-q("cook_level_40", "Scavenger's Stomach", "A Cooking perk. Rotten flesh no longer makes you hungry.", lvl("cooking", 40), H, "textures/items/rotten_flesh")
+q("cook_level_40", "Scavenger's Stomach", "Scavenger's Stomach, a Cooking perk. Rotten flesh no longer makes you hungry.", lvl("cooking", 40), H, "textures/items/rotten_flesh")
 dish("cook_fish_chips", "Fish and Chips", "Goes well with a day by the water.", "fish_chips", N, "textures/items/fish_cooked")
 q("cook_crab", "Dressed Crab", "Baked in the oven.", [f"{CF}crab_dressed", "m:dex:cooking:cook:sgs_farm:crab_dressed"], N, "i:5fs_br:cooked_crab_claw")
 q("cook_shark_soup", "Shark Fin Soup", "Cooked Shark Fin, cooked cod, cooked salmon and a bowl.", BR+"shark_fin_soup", N)
@@ -139,7 +139,7 @@ dish("cook_lasagne", "Beef Lasagne", "Baked in the oven.", "lasagne_beef", N, "t
 q("cook_giant_pie", "Giant Pumpkin Pie", "A Giant Pumpkin, four sugar and four eggs.", BR+"giant_pumpkin_pie", N)
 q("cook_giant_stew", "Giant Mushroom Stew", "Both giant mushrooms from the Redwood Forest in a Giant Redwood Bowl.", BR+"giant_mushroom_stew", N)
 dish("cook_uramaki", "Uramaki", "Sushi, rolled on the Chopping Board.", "uramaki", N, "textures/items/fish_salmon_raw")
-dish("cook_sushi_menu", "Sushi Menu", "The biggest dish there is. It pays the most Cooking XP of them all.", "sushi_menu", B, "textures/items/fish_salmon_raw")
+dish("cook_sushi_menu", "Sushi Menu", "The Sushi Menu is the biggest dish there is. It pays the most Cooking XP of them all.", "sushi_menu", B, "textures/items/fish_salmon_raw")
 CROPS = dict(
  Plains="cauliflower:Cauliflower fruit_cherry:Cherry cabbage_green:Green_Cabbage grape_green:Green_Grape maize:Corn fruit_peach:Peach strawberries:Strawberry swede:Swede tomato_cherry:Cherry_Tomato tomato_beef:Beef_Tomato wasabi:Wasabi zucchini:Zucchini",
  Forest="fruit_apple_green:Green_Apple fruit_apple_pink:Pink_Apple artichoke:Artichoke blackberries:Blackberry blackcurrants:Blackcurrant blueberries:Blueberry melon_cantaloupe:Cantaloupe leeks:Leek peas_garden:Garden_Pea raspberries:Raspberry redcurrants:Redcurrant onions_spring:Spring_Onion",
@@ -161,27 +161,27 @@ q("fish_rod", "Fishing Rod", "Three sticks and two string.", V+"fishing_rod", E)
 q("fish_four", "Four for the Pot", "Fish up one of each.", [fish("Cod","cod"),fish("Salmon","salmon"),fish("Tropical Fish","tropical_fish"),fish("Pufferfish","pufferfish")], N, "textures/items/fish_clownfish_raw")
 q("fish_treasure", "Sunken Treasure", "Fish up a bow, enchanted book, rod, name tag, saddle or nautilus shell. Luck of the Sea helps.", each("m:dex:fishing:minecraft:{}", "bow enchanted_book fishing_rod name_tag nautilus_shell saddle"), N, "textures/items/nautilus")
 q("fish_shark", "Fin of Shark", "Sharks hunt the Dead Sea and deep oceans. A rod can bring one up as well.", BR+"raw_shark_fin", N, goal="Raw Shark Fin")
-q("fish_level_49", "Fisherman's Fortune", "A Fishing perk. Some catches pay extra experience.", lvl("fishing", 49), H, "textures/items/fish_salmon_raw")
-q("fish_level_73", "Angler's Blessing", "A Fishing perk. Some catches give you Fishing Luck.", lvl("fishing", 73), B, "textures/items/nautilus")
+q("fish_level_49", "Fisherman's Fortune", "Fisherman's Fortune, a Fishing perk. Some catches pay extra experience.", lvl("fishing", 49), H, "textures/items/fish_salmon_raw")
+q("fish_level_73", "Angler's Blessing", "Angler's Blessing, a Fishing perk. Some catches give you Fishing Luck.", lvl("fishing", 73), B, "textures/items/nautilus")
 q("farm_breed_four", "Friends, Not Ingredients", "Feed two of each and wait for a baby.", [breed("Cow","cow"),breed("Sheep","sheep"),breed("Pig","pig"),breed("Chicken","chicken")], N, "textures/ui/quest_icons/cow")
 q("farm_breed_more", "Too Many for the Pot", "Feed two of each and wait for a baby.", [breed("Goat","goat"),breed("Rabbit","rabbit"),breed("Duck",["duck"][0]),breed("Turkey","turkey")], N, "textures/ui/quest_icons/chicken")
 q("farm_feeder", "Animal Feeder", "Fill a Crops & Farms feeder while the right animals are close to it.", "m:feeder", N, "textures/items/wheat")
-q("wild_moose", "Moose", "Breed two with wheat. They live in the Maple and Redwood Forests.", breed("Breed Moose","5fs_br:moose"), N, "h:moose")
-q("wild_deer", "Deer", "Breed two with acorns.", breed("Breed Deer","5fs_br:deer"), N, "h:deer")
-q("wild_penguin", "Penguins", "Breed two of any kind with cod or salmon.", breed("Breed Penguins","5fs_br:penguin"), N, "h:emperor_penguin")
-q("wild_elephant", "Elephants", "They live in the savanna. Breed two with wheat.", breed("Breed Elephants","5fs_br:elephant"), N, "h:elephant")
-q("tame_dog", "Dog", "Tame one with bones.", tame("wolf"), E, "textures/ui/quest_icons/wolf_pet")
-q("tame_cat", "Cat", "Tame one with raw cod or salmon.", tame("cat"), E, "textures/ui/quest_icons/cat")
-q("tame_horse", "Horse", "Keep getting on until it accepts you.", tame("horse"), E, "textures/ui/quest_icons/horse")
-q("tame_parrot", "Parrot", "Tame one with seeds.", tame("parrot"), N, "textures/ui/quest_icons/parrot")
-q("tame_scrubel", "Scrubel", "Give one a Water Bottle. It always works.", tame("mm:scrubel"), N, "textures/items/potion_bottle_drinkable")
-q("tame_monkey", "Monkey", "Found in the jungle. They like bananas.", tame("5fs_br:monkey"), N, "h:monkey")
-q("tame_ostrich", "Ostrich", "Lives in the savanna. Tame one with seeds or melon slices, then ride it.", tame("5fs_br:ostrich"), N, "h:ostrich")
+q("wild_moose", "Moose", "Breed two moose with wheat. They live in the Maple and Redwood Forests.", breed("Breed Moose","5fs_br:moose"), N, "h:moose")
+q("wild_deer", "Deer", "Breed two deer with acorns.", breed("Breed Deer","5fs_br:deer"), N, "h:deer")
+q("wild_penguin", "Penguins", "Breed two penguins of any kind with cod or salmon.", breed("Breed Penguins","5fs_br:penguin"), N, "h:emperor_penguin")
+q("wild_elephant", "Elephants", "Elephants live in the savanna. Breed two with wheat.", breed("Breed Elephants","5fs_br:elephant"), N, "h:elephant")
+q("tame_dog", "Dog", "Tame a wolf with bones.", tame("wolf"), E, "textures/ui/quest_icons/wolf_pet")
+q("tame_cat", "Cat", "Tame a cat with raw cod or salmon.", tame("cat"), E, "textures/ui/quest_icons/cat")
+q("tame_horse", "Horse", "Keep getting on a horse until it accepts you.", tame("horse"), E, "textures/ui/quest_icons/horse")
+q("tame_parrot", "Parrot", "Tame a parrot with seeds.", tame("parrot"), N, "textures/ui/quest_icons/parrot")
+q("tame_scrubel", "Scrubel", "Give a Scrubel a Water Bottle. It always works.", tame("mm:scrubel"), N, "textures/items/potion_bottle_drinkable")
+q("tame_monkey", "Monkey", "Tame a monkey. They live in the jungle and like bananas.", tame("5fs_br:monkey"), N, "h:monkey")
+q("tame_ostrich", "Ostrich", "Ostriches live in the savanna. Tame one with seeds or melon slices, then ride it.", tame("5fs_br:ostrich"), N, "h:ostrich")
 q("tame_leaflet", "Maple Leaflet", "Give one Golden Sap in the Maple Forest.", tame("5fs_br:maple_leaflet"), N, "textures/ui/quest_icons/maple_leaflet")
-q("tame_slime", "Crystalline Slime", "Give a small one a Crystalline Shard.", tame("5fs_br:crystalline_slime"), N, "i:5fs_br:crystalline_slime_ball")
-q("tame_surfer", "Surfer", "Give one Raw Shark Fin until it trusts you. It is the fastest ride on water.", tame("5fs_br:surfer"), H, "h:surfer")
-q("tame_wisp", "Magma Wisp", "Give one a Magma Shard. They live in the Volcano.", tame("5fs_br:magma_wisp"), N, "textures/ui/quest_icons/magma_wisp")
-q("animal_level_63", "Bountiful Breeding", "A Husbandry perk. Some animals have twins.", lvl("husbandry", 63), B, "textures/items/egg")
+q("tame_slime", "Crystalline Slime", "Give a small Crystalline Slime a Crystalline Shard.", tame("5fs_br:crystalline_slime"), N, "i:5fs_br:crystalline_slime_ball")
+q("tame_surfer", "Surfer", "Give a Surfer Raw Shark Fin until it trusts you. It is the fastest ride on water.", tame("5fs_br:surfer"), H, "h:surfer")
+q("tame_wisp", "Magma Wisp", "Give a Magma Wisp a Magma Shard. They live in the Volcano.", tame("5fs_br:magma_wisp"), N, "textures/ui/quest_icons/magma_wisp")
+q("animal_level_63", "Bountiful Breeding", "Bountiful Breeding, a Husbandry perk. Some animals have twins.", lvl("husbandry", 63), B, "textures/items/egg")
 q("animal_golem", "Meteorite Golem", "Build one like an Iron Golem from four Meteorite Blocks and a carved pumpkin, then tame it with a rose bush.", [("Build a Meteorite Golem","e:golem_built"),("Tame it","e:golem_tamed")], B, "textures/ui/quest_icons/meteorite_golem")
 
 # ---------------------------------------------------------------- 5
@@ -209,7 +209,7 @@ q("potion_pouch", "Potion Pouch", "Holds your potions. Takes a bundle, a glass b
 q("potion_size", "One Sip Bigger, One Sip Smaller", "Brewed from the giant mushrooms of the Redwood Forest.", [("Potion of Shrinkify", BR+"potion_of_shrinkify"),("Potion of Gigantify", BR+"potion_of_gigantify")], N, "i:5fs_br:potion_of_gigantify")
 q("potion_amethyst", "Amethyst Bottle", "A glass bottle and three amethyst shards. You need it for the Booze.", MM+"amethyst_bottle", E)
 q("potion_booze", "Booze Potion", "Feed the Booze in a Coven Ruin four ingredients, then use an Amethyst Bottle on it.", "e:booze", H, "i:mm:booze_potion_haste")
-q("potion_level_48", "Quick Quaff", "An Alchemy perk. You drink potions at once.", lvl("alchemy", 48), H, "textures/items/potion_bottle_moveSpeed")
+q("potion_level_48", "Quick Quaff", "Quick Quaff, an Alchemy perk. You drink potions at once.", lvl("alchemy", 48), H, "textures/items/potion_bottle_moveSpeed")
 q("spell_repositioning", "Repositioning", "An Enchanted Scroll, a Rune of Void and a Rune of Eternity.", BR+"spell_of_repositioning", N)
 q("spell_lightning", "Chain Lightning", "A Greater Scroll, a Rune of Storms and a Rune of Shields.", BR+"spell_of_chain_lightning", H)
 q("spell_inferno", "Blazing Inferno", "An Ancient Scroll, a Rune of Flame and a Rune of Decay. The scroll takes meteorite.", BR+"spell_of_blazing_inferno", H)
@@ -219,9 +219,9 @@ q("magic_mask", "Elemental Mask", "Makes one element stronger. Each takes a Spar
 q("magic_rift", "Arcane Rift", "Opens a rift that sends you into the sky unharmed.", BR+"arcane_rift", N)
 q("magic_mana_50", "50 Mana", "Use Sky Stars until your maximum mana is 50.", ("50 maximum mana", "e:mana:50"), H, "i:5fs_br:sky_star")
 q("magic_mana_100", "Boiling Over", "The most Sky Stars can give you.", ("100 maximum mana", "e:mana:100"), B, "i:5fs_br:sky_star")
-q("magic_level_47", "Runic Thrift", "A Magic perk. One book cast in four keeps its runes.", lvl("magic", 47), B, "i:5fs_br:rune_of_light")
-q("ench_level_85", "Arcane Surge", "An Enchanting perk. Some enchantments go past their normal limit.", lvl("enchanting", 85), B, "textures/items/book_enchanted")
-q("potion_level_84", "Dual Infusion", "An Alchemy perk. Add a second effect to a finished potion.", lvl("alchemy", 84), B, "textures/items/potion_bottle_healthBoost")
+q("magic_level_47", "Runic Thrift", "Runic Thrift, a Magic perk. One book cast in four keeps its runes.", lvl("magic", 47), B, "i:5fs_br:rune_of_light")
+q("ench_level_85", "Arcane Surge", "Arcane Surge, an Enchanting perk. Some enchantments go past their normal limit.", lvl("enchanting", 85), B, "textures/items/book_enchanted")
+q("potion_level_84", "Dual Infusion", "Dual Infusion, an Alchemy perk. Add a second effect to a finished potion.", lvl("alchemy", 84), B, "textures/items/potion_bottle_healthBoost")
 q("magic_archmage", "Archmage", "Cast every spell there is.", [(n, [cast(i), f"m:dex:magic:{i}"]) for i, n in SPELLS], B, "i:5fs_br:rune_of_knowledge")
 
 # ---------------------------------------------------------------- 6
@@ -237,13 +237,13 @@ hunt(2, "Opens at Blooded. You break spawners for these.", H)
 hunt(3, "Opens at Hallowed.", H)
 hunt(4, "Opens at Exalted. Ravagers and bosses.", B)
 q("slay_exalted", "Exalted Reliquary", "The highest a Reliquary goes.", ("Raise a Reliquary to Exalted", "m:reliquary:4"), B, "textures/ui/hunts/infernal")
-q("slay_level_54", "Slayer's Ward", "Your first Slayer perk.", lvl("slayer", 54), H, "textures/items/iron_sword")
+q("slay_level_54", "Slayer's Ward", "Slayer's Ward, your first Slayer perk.", lvl("slayer", 54), H, "textures/items/iron_sword")
 ZONES = [("Borderlands","2,400"),("Wildlands","6,000"),("Dreadlands","11,200"),("Blightlands","18,400"),("Blackreach","28,000")]
 for i, (z, far) in enumerate(ZONES, 1):
     q(f"slay_zone_{i}", z, f"Starts {far} blocks from the center. Place a Reliquary there and finish a Hunt from it. Mobs are stronger this far out.", (f"Finish a Hunt in the {z}", f"m:zone:{i}"), [N,H,H,B,B][i-1], "textures/items/compass_item")
 q("relic_first", "Found at the Bottom", "Relics are strong items for your Tome. Breaking spawners and finishing Hunts can bring one out.", ("Discover a relic", "m:relics:1"), N, "i:passiveskills:relic_saints_splinter")
 q("relic_level", "It Hungers", "Hold a relic and give it the material it asks for.", ("Level up a relic", "m:relic_level:2"), N, "i:passiveskills:relic_stormglass_vial")
-q("relic_max", "Level Six", "As far as feeding takes it.", ("Get a relic to level 6", "m:relic_level:6"), H, "i:passiveskills:relic_wardens_eye")
+q("relic_max", "Level Six", "Keep feeding one relic. Level six is as far as that takes it.", ("Get a relic to level 6", "m:relic_level:6"), H, "i:passiveskills:relic_wardens_eye")
 q("relic_whispered", "Whispered Cache", "Sold by a Vault in the Dreadlands for 5,000 Marks.", ("Buy a Whispered Cache", "m:cache:whispered"), H, "i:passiveskills:relic_tallow_whisper")
 q("relic_bloodmarked", "Bloodmarked Cache", "Sold by a Vault in the Blightlands for 8,000 Marks.", ("Buy a Bloodmarked Cache", "m:cache:bloodmarked"), B, "i:passiveskills:relic_bloodroot_sigil")
 q("relic_offering", "The Offering", "Sold by a Vault in Blackreach for 15,000 Marks.", ("Buy The Offering", "m:cache:offering"), B, "i:passiveskills:relic_harbor_tithe")
@@ -259,11 +259,11 @@ q("fame_scapedex", "Complete a Scapedex", "Every skill has a list of things to f
 q("fame_lectern", "Chronicle Lectern", "Shows the current season. Takes a lectern and cobblestone.", "i:pskills:chronicle_lectern", E, "textures/blocks/lectern_front")
 q("alter_key", "Altered Key", "Opens the Alterrealm. Craft it, or find one in a cult lair in the forest.", MM+"altered_key", H)
 q("alter_unobtanium", "Unobtanium Ingot", "Only found in the Alterrealm and with its cult.", MM+"unobtanium_ingot", N)
-q("alter_beast", "Alterbeast", "The Alterrealm is full of them.", ("Defeat an Alterbeast", kill("mm:alterbeast")), N, "i:mm:terragna_residue")
+q("alter_beast", "Alterbeast", "The Alterrealm is full of Alterbeasts.", ("Defeat an Alterbeast", kill("mm:alterbeast")), N, "i:mm:terragna_residue")
 q("alter_residue", "Terragna Residue", "Used in the Arcane Heart and the Unobtanium Clock.", MM+"terragna_residue", N)
 q("alter_clock", "Unobtanium Clock", "Three Unobtanium Ingots, redstone and Terragna Residue.", MM+"unobtanium_clock", H)
 q("alter_transporter", "Unobtanium Transporter", "Six Unobtanium Ingots, two redstone and an Ender Pearl.", MM+"unobtanium_transporter", H)
-q("alter_revoid", "The Revoid", "The master of the Alterrealm.", ("Defeat the Revoid", kill("mm:revoid")), B, "i:mm:altered_reality")
+q("alter_revoid", "The Revoid", "The Revoid is the master of the Alterrealm.", ("Defeat the Revoid", kill("mm:revoid")), B, "i:mm:altered_reality")
 
 # ---------------------------------------------------------------- 7
 chapter("The Ladle", "9")
@@ -278,8 +278,8 @@ q("over_maple_event", "Maple Event", "Feed squirrels acorns until one drops a Lu
 q("over_redwood", "Redwood Forest", "Giant trees and giant food.", ("Find the Redwood Forest",["b:redwood_taiga_mutated","b:redwood_taiga_hills_mutated"]), E, "i:5fs_br:redwood_sapling")
 q("over_savanna", "Savanna Wetlands", "Warm, wet and full of wildlife.", ("Find the Savanna Wetlands","b:savanna_wetlands"), E, "i:5fs_br:baobab_sapling")
 q("over_twisted", "Twisted Woods", "Not everything here is a tree.", ("Find the Twisted Woods","b:twisted_woods"), E, "i:mm:twisted_cord")
-q("over_dead_sea", "Dead Sea", "Sharks, mines and pirates. Swim carefully.", ("Find the Dead Sea","b:cold_ocean"), E, "i:5fs_br:shark_tooth")
-q("over_volcano", "Volcano", "Malgoreth's Key waits in the main cave.", ("Find the Volcano","b:volcano"), E, "i:5fs_br:magma_shard")
+q("over_dead_sea", "Dead Sea", "The Dead Sea has sharks, mines and pirates. Swim carefully.", ("Find the Dead Sea","b:cold_ocean"), E, "i:5fs_br:shark_tooth")
+q("over_volcano", "Volcano", "Malgoreth's Key waits in the Volcano's main cave.", ("Find the Volcano","b:volcano"), E, "i:5fs_br:magma_shard")
 q("over_canyons", "Crystal Canyons", "Bring a Diamond Pickaxe. Nothing weaker works here.", ("Find the Crystal Canyons","b:crystal_canyons"), E, "i:5fs_br:raw_crystalline")
 q("over_azsilva", "Azsilva Ingot", "Azsilva Ore is deep underground anywhere in the Overworld.", MM+"azsilva_ingot", E)
 q("over_sparkling", "Sparkling Crystal", "Nine Sparkling Shards. The ore is found at the very bottom of the world.", MM+"sparkling_crystal", N)
@@ -294,8 +294,8 @@ place("place_treehouse", "Maple Treehouse", "A house in the trees of the Maple F
 place("place_snow_castle", "Snow Castle", "Frostfangs guard it.", "snow_castle", "i:5fs_br:frostfang_fang")
 place("place_spider", "Spider Dungeon", "Bring a sword and milk.", "spider_dungeon", "textures/items/spider_eye")
 place("place_warped", "Warped Dungeon", "A small dungeon with a warped theme.", "warped_dungeon", "textures/items/ender_pearl")
-q("over_goblin", "Goblins", "They live in jungle camps and collect emeralds.", ("Defeat a Goblin", kill("5fs_br:goblin","5fs_br:dart_goblin")), N, "h:goblin")
-q("over_pirate", "Pirates", "Found on the ships of the Dead Sea and oceans.", ("Defeat a Pirate Raider", kill("5fs_br:pirate_raider")), N, "h:pirate_raider")
+q("over_goblin", "Goblins", "Goblins live in jungle camps and collect emeralds.", ("Defeat a Goblin", kill("5fs_br:goblin","5fs_br:dart_goblin")), N, "h:goblin")
+q("over_pirate", "Pirates", "Pirates sail the Dead Sea and the oceans.", ("Defeat a Pirate Raider", kill("5fs_br:pirate_raider")), N, "h:pirate_raider")
 q("over_cloud", "Above the Clouds", "Cloud islands float over forests. Fly up and take a piece.", ("Get a Cloud Block", each(BR+"{}", "cloud_block angel_cloud_block")), N, "i:5fs_br:cloud_block")
 q("over_frostfang", "Frostfang", "It sits still until you come close.", ("Defeat a Frostfang", kill("5fs_br:frostfang")), N, "i:5fs_br:frostfang_fang")
 q("over_mymik", "Mymik", "They hide in Sanctuaries. Look for those in the desert.", ("Defeat a Mymik", kill("mm:mymik")), N, "textures/blocks/chest_front")
@@ -380,7 +380,7 @@ endkill("end_winged", "Winged Enderman", "Lives in the Shadow Fold." + HEART, "w
 endkill("end_endray", "Endray", "Glides through the skies of the End.", "endray", N, "textures/items/phantom_membrane")
 endkill("end_golem", "Gilded Golem", "Guards the Gilded Ridge.", "gilded_golem", H, "textures/items/gold_ingot")
 endkill("end_wolf", "Doomed Wolf", "Hunts in the Shadow Fold.", "doomed_wolf", N, "textures/items/bone")
-endkill("end_eye", "Void Eye", "Watches the Shadow Fold.", "void_eye", N, "textures/items/ender_eye")
+endkill("end_eye", "Void Eye", "Void Eyes watch the Shadow Fold.", "void_eye", N, "textures/items/ender_eye")
 endkill("end_spore_lizard", "Spore Lizard", "Lives in the Sporelight Hollow.", "spore_lizard", E, "textures/items/slimeball")
 endkill("end_verdant_lizard", "Verdant Lizard", "Lives in the Verdant Grove.", "verdant_lizard", E, "textures/items/slimeball")
 endkill("end_sveppum", "Sveppum", "Lives in the Sporelight Hollow.", "sveppum", E, "textures/blocks/mushroom_red")
@@ -399,3 +399,143 @@ q("end_waypoint", "Dragonite Waypoint", "The strongest waypoint. Takes chorus fr
 q("end_void_dragon", "Void Dragon", "Find its arena on the highest islands and place one heart of each kind of Enderman, ordinary ones included. Bring a bow.", ("Defeat the Void Dragon", ["k:panascais_end:void_dragon"]), B, "textures/items/dragons_breath")
 q("end_totem", "Void Totem", "Dropped by the Void Dragon.", each(EE+"{}", "void_totem totem_of_void void_totem_of_undying"), H, "textures/items/totem")
 
+# Themed names. The plain name above stays as the goal line, so the book always says what to do.
+THEMED = {
+    "start_tome": "The Recipe Book",  # Craft the Tome
+    "start_open_tome": "Read the First Page",  # Open the Tome
+    "start_sleeping_bag": "Rest by the Fire",  # Sleeping Bag
+    "start_iron": "First Melt",  # Smelt Iron
+    "start_iron_armour": "Dressed in Pots and Pans",  # Iron Armor
+    "start_backpack": "A Pack for the Road",  # Small Backpack
+    "start_glider": "Riding the Steam",  # Glider
+    "start_atlas": "Where the Smoke Leads",  # Atlas
+    "start_forge": "A Hotter Fire",  # Forge
+    "start_steel": "Tempered",  # Steel Ingot
+    "gear_copper_furnace": "A Second Flame",  # Copper Furnace
+    "gear_slingshot": "Pebbles and String",  # Slingshot
+    "gear_halberd": "A Very Long Spoon",  # Halberd
+    "gear_jeweling": "The Jeweler's Bench",  # Jeweling Station
+    "gear_steel_armour": "Steel-Bellied",  # Steel Armor
+    "gear_mob_net": "Caught in the Strainer",  # Mob Net
+    "gear_longshot": "Hook, Line and Arrow",  # Longshot
+    "gear_diamond_armour": "Polished to a Shine",  # Diamond Armor
+    "gear_cape": "Dressed for Dinner",  # Equip a Cape
+    "gear_builder_wand": "Many Hands",  # Builder Wand
+    "gear_crystal_armour": "Clear as Crystal",  # Crystalline Armor
+    "gear_shrink": "Reduce to a Simmer",  # Shrinkify Wand
+    "gear_grinder": "The Pepper Mill",  # Ore Grinder
+    "gear_smithing": "A Steady Hand",  # Careful Strikes
+    "gear_torch_wand": "Candle on a Stick",  # Torch Wand
+    "gear_netherite_armour": "Blackened Iron",  # Netherite Armor
+    "gear_talisman": "A Charm for the Cook",  # Equip a Talisman
+    "gear_meteorite_armour": "Cast from the Sky",  # Meteorite Armor
+    "gear_wrench": "Loosen the Lid",  # Spawner Wrench
+    "gear_dragonite_furnace": "Dragon's Breath",  # Dragonite Furnace
+    "gear_magic_anvil": "Mending the Cracks",  # Magical Anvil
+    "gear_dragonite_armour": "Scaled and Seasoned",  # Dragonite Armor
+    "farm_processor": "Sort the Good from the Bad",  # Seed Processor
+    "farm_plains": "Sunlit Rows",  # Plains Harvest
+    "farm_forest": "Under the Boughs",  # Forest Harvest
+    "farm_wetland": "Mud to the Knees",  # Wetland Harvest
+    "farm_savanna": "Sun and Spice",  # Savanna Harvest
+    "farm_jungle": "Tangled and Sweet",  # Jungle Harvest
+    "farm_taiga": "Frost on the Leaves",  # Taiga Harvest
+    "farm_level_42": "Mind the Sprouts",  # Gentle Tread
+    "farm_hen_house": "A Roof for the Hens",  # Hen House
+    "farm_apiary": "Honey Under the Lid",  # Apiary Cap
+    "farm_tap": "Tapping the Old Tree",  # Maple Tree Tap
+    "farm_syrup": "Liquid Gold",  # Maple Syrup
+    "farm_pumpkin": "Too Big for the Pot",  # Giant Pumpkin
+    "cook_mill": "The Daily Grind",  # Millstone
+    "cook_board": "Chop, Chop",  # Chopping Board
+    "cook_press": "Squeeze",  # Fruit Press
+    "cook_loaf": "Break Bread",  # Bread Loaf
+    "cook_stew": "Something Warm",  # Beef Stew
+    "cook_cheese": "Patience Makes Cheese",  # Cheese Wheel
+    "cook_level_40": "Eat Anything",  # Scavenger's Stomach
+    "cook_giant_stew": "The Forager's Feast",  # Giant Mushroom Stew
+    "cook_sushi_menu": "The Grand Menu",  # Sushi Menu
+    "fish_rod": "Cast a Line",  # Fishing Rod
+    "fish_treasure": "Something Shiny Below",  # Sunken Treasure
+    "fish_level_49": "Luck on the Line",  # Fisherman's Fortune
+    "fish_level_73": "The River's Favor",  # Angler's Blessing
+    "farm_feeder": "Dinner Bell",  # Animal Feeder
+    "wild_moose": "Antlers in the Mist",  # Moose
+    "wild_deer": "Acorns for Supper",  # Deer
+    "wild_penguin": "Waddle This Way",  # Penguins
+    "wild_elephant": "Never Forget",  # Elephants
+    "tame_dog": "A Bone to Share",  # Dog
+    "tame_cat": "A Whisker of Trust",  # Cat
+    "tame_horse": "Hold On Tight",  # Horse
+    "tame_parrot": "Talk of the Kitchen",  # Parrot
+    "tame_scrubel": "A Drink for Scrubel",  # Scrubel
+    "tame_monkey": "Light Fingers",  # Monkey
+    "tame_ostrich": "Long Legs, Short Temper",  # Ostrich
+    "tame_slime": "A Glittering Wobble",  # Crystalline Slime
+    "tame_surfer": "Shark Snacks",  # Surfer
+    "tame_wisp": "A Spark for Company",  # Magma Wisp
+    "animal_level_63": "Two by Two",  # Bountiful Breeding
+    "animal_golem": "Stone Heart, Kind Soul",  # Meteorite Golem
+    "magic_sky_star": "Swallow a Star",  # Sky Star
+    "magic_rune": "Scratches in Stone",  # First Rune
+    "magic_rune_table": "The Rune Carver",  # Rune Table
+    "magic_basic_scroll": "Ink and Intent",  # Basic Scroll
+    "magic_hailstorm": "Winter in a Book",  # Spellbook of Hailstorm
+    "magic_staff": "Something to Stir With",  # Staff
+    "magic_spellcrafter": "The Spellwright",  # Spellcrafter
+    "magic_upgrade": "Stronger Stuff",  # Upgrade a Spell
+    "ench_table": "The Whispering Table",  # Enchanting Table
+    "ench_item": "A Touch of Glitter",  # Enchant an Item
+    "potion_mana": "Bottled Moonlight",  # Bottle o' Mana
+    "potion_table": "The Alchemist's Corner",  # Alchemy Table
+    "potion_splash": "Mind the Splash",  # Splash Potion
+    "potion_pouch": "Corks and Stoppers",  # Potion Pouch
+    "potion_amethyst": "A Finer Vintage",  # Amethyst Bottle
+    "potion_booze": "One for the Road",  # Booze Potion
+    "potion_level_48": "Down in One",  # Quick Quaff
+    "spell_mysteries": "Best Not to Ask",  # Mysteries
+    "magic_amulet": "Close to the Heart",  # Amulet
+    "magic_mask": "Another Face",  # Elemental Mask
+    "magic_mana_50": "Half Full",  # 50 Mana
+    "magic_level_47": "Waste Not",  # Runic Thrift
+    "ench_level_85": "Past the Brim",  # Arcane Surge
+    "potion_level_84": "Two in One Pot",  # Dual Infusion
+    "slay_reliquary": "The Hungry Altar",  # Slayer's Reliquary
+    "slay_vault": "Lift the Lid",  # Open the Vault
+    "slay_buy": "Blood Money",  # Spend Your Marks
+    "slay_exalted": "The Altar Is Full",  # Exalted Reliquary
+    "slay_level_54": "Thick Skin",  # Slayer's Ward
+    "relic_max": "Fed to Bursting",  # Level Six
+    "relic_core": "The Humming Core",  # Resonant Core
+    "relic_mythic": "It Wakes",  # Mythic Relic
+    "fame_title": "What They Call You",  # Equip a Title
+    "fame_scapedex": "Every Last Drop",  # Complete a Scapedex
+    "alter_key": "A Key That Shouldn't Be",  # Altered Key
+    "alter_beast": "What Lives Inside",  # Alterbeast
+    "alter_residue": "Strange Sediment",  # Terragna Residue
+    "alter_clock": "Borrowed Time",  # Unobtanium Clock
+    "alter_revoid": "The Thing at the Bottom",  # The Revoid
+    "over_balloon": "Up, Up and Over",  # Hot Air Balloon
+    "over_maple_event": "The Lucky Acorn",  # Maple Event
+    "over_dead_sea": "Salted",  # Dead Sea
+    "over_volcano": "The World's Own Cauldron",  # Volcano
+    "over_goblin": "Small, Green and Rude",  # Goblins
+    "over_pirate": "Uninvited Guests",  # Pirates
+    "over_meteor": "Leftovers from the Sky",  # Meteorite Scrap
+    "nether_enter": "Down Into the Fire",  # Into the Nether
+    "nether_trade": "Haggling in the Heat",  # Nether Trade
+    "nether_debris": "Burnt to the Bottom",  # Ancient Debris
+    "nether_lava_fish": "Boiled Before Caught",  # Lava Fishing
+    "nether_lava_all": "The Seven-Course Catch",  # All Seven
+    "nether_lava_treasure": "Treasure, Well Done",  # Lava Treasure
+    "nether_skitterchest": "The Chest That Followed",  # Skitterchest
+    "end_enter": "Off the Edge",  # Into the End
+    "end_chorus": "An Acquired Taste",  # Chorus Fruit
+    "end_elytra": "Borrowed Wings",  # Elytra
+    "end_eye": "Don't Look Back",  # Void Eye
+    "end_venison": "Dinner at World's End",  # Cooked Gilded Venison
+    "end_totem": "The Last Drop",  # Void Totem
+}
+for ch in CH:
+    for x in ch["quests"]: x["name"] = THEMED.pop(x["id"], x["name"])
+assert not THEMED, THEMED
