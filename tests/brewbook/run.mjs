@@ -117,7 +117,7 @@ for (const chapter of BR.BREW_BOOK) for (const q of chapter.quests) {
 }
 const total = BR.BREW_BOOK.flatMap((c) => c.quests).length, finished = all.saved.get("jagsby:q_done").split(",").length;
 assert.equal(finished, total - 1); assert.equal(all.saved.has("jagsby:q_part"), false);
-for (const c of [0, 6, 9]) { G.forms = []; all.setDynamicProperty("quest_section", c); await use(all, undefined, true); assert.equal(G.forms[0].buttons.length, 13 + BR.BREW_BOOK[c].quests.length); }
+for (const c of [0, 6, 8, 9]) { G.forms = []; all.setDynamicProperty("quest_section", c); await use(all, undefined, true); assert.equal(G.forms[0].buttons.length, 13 + BR.BREW_BOOK[c].quests.length); }
 const xp = BR.BREW_BOOK.flatMap((c) => c.quests).filter((q) => BR.bqStatus(all, q) === "completed").reduce((a, q) => a + q.xp, 0); BR.brewClaimAll(all); assert.equal(all.xp, xp); BR.brewClaimAll(all); assert.equal(all.xp, xp);
 for (const v of all.saved.values()) assert.ok(String(v).length < 30000);
 say(`PASS all ${finished} quests finish from their events, ${xp} XP in all`);

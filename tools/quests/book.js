@@ -222,8 +222,9 @@ function bqRow(player, quest, status) {
   about === quest.name && (about = quest.text.split(/[.\n]/)[0]);
   let lines = [""];
   for (let word of about.split(" ")) (lines.at(-1) + " " + word).trim().length <= 24 ? lines.push((lines.pop() + " " + word).trim()) : lines.push(word);
-  lines.length > 3 && (lines.length = 3, lines[2] = lines[2].slice(0, 21) + "...");
-  while (lines.length < 3) lines.push("");
+  let room = quest.name.length > 29 ? 2 : 3;
+  lines.length > room && (lines.length = room, lines[room - 1] = lines[room - 1].slice(0, 21) + "...");
+  while (lines.length < room) lines.push("");
   return te("\xA7l\xA70", quest.name, "\xA7r\n", lines.join("\n"), "\n", c(`ui.quest.state.${status}`));
 }
 function bqDetails(player, quest) {

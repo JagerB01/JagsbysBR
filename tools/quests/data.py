@@ -15,10 +15,11 @@ def armour(prefix, label):
 def lvl(skill, n): return [(f"{skill.title()} level {n}", f"m:lvl:{skill}:{n}")]
 def crop(label, cid): return (label, [f"m:dex:farming:sgs_farm:{cid}", f"{CF}{cid}"])
 def cast(sid): return f"e:cast:{sid}"
+def kill(*ids): return [f"k:{i}" for i in ids]
 CH = []
 def chapter(title, color): CH.append({"title": title, "color": color, "quests": []})
-def q(qid, name, text, needs=None, xp=N, icon=None):
-    needs = [] if needs is None else needs if isinstance(needs, list) and needs and isinstance(needs[0], tuple) else [needs] if isinstance(needs, tuple) else [(name, needs)]
+def q(qid, name, text, needs=None, xp=N, icon=None, goal=None):  # goal: plain words when the name is themed
+    needs = [] if needs is None else needs if isinstance(needs, list) and needs and isinstance(needs[0], tuple) else [needs] if isinstance(needs, tuple) else [(goal or name, needs)]
     CH[-1]["quests"].append({"id": qid, "name": name, "text": text, "needs": needs, "xp": xp, "icon": icon})
 
 RINGS = "health greed gluttony experience mana magnetism pharaohs_curse excavation frostbite lava thirst".split()
@@ -30,14 +31,14 @@ ELEMENTS = "air earth electric fire ice mana".split()
 TOMES = each("i:passiveskills:soul_vessel_{}", [str(i) for i in range(8)])
 
 # ---------------------------------------------------------------- 1
-chapter("Getting Started", "5")
-q("start_welcome", "Welcome", "This book guides you through the whole realm. Each bookmark is a chapter. Finish a quest, then come back here to claim it.", None, E, "textures/items/misc/quest_book")
-q("start_wood", "Get Wood", "Chop down a tree. Everything starts here.", each("i:minecraft:{}_log", "oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak") + each(BR + "{}_log", "maple redwood palm baobab petrified") + [V+"crimson_stem", V+"warped_stem"], E, "textures/ui/quest_block_renders/oak_log")
+chapter("The Kindling", "5")
+q("start_welcome", "Light the Fire", "This book guides you through the whole realm. Each bookmark is a chapter. Finish a quest, then come back here to claim it.", None, E, "textures/items/misc/quest_book")
+q("start_wood", "Gather the Kindling", "Chop down a tree. Everything starts here.", each("i:minecraft:{}_log", "oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak") + each(BR + "{}_log", "maple redwood palm baobab petrified") + [V+"crimson_stem", V+"warped_stem"], E, "textures/ui/quest_block_renders/oak_log", goal="Get Wood")
 q("start_stone", "Stone Pickaxe", "Stone lets you mine copper.", V+"stone_pickaxe", E)
-q("start_charcoal", "Smelt Charcoal", "Smelt a log in a furnace. You need charcoal for the Tome.", V+"charcoal", E, "textures/items/charcoal")
+q("start_charcoal", "Feed the Flames", "Smelt a log in a furnace. You need charcoal for the Tome.", V+"charcoal", E, "textures/items/charcoal", goal="Smelt Charcoal")
 q("start_tome", "Craft the Tome", "The Tome holds your skills and your relics. Craft it with a stick, charcoal and leather.\n\nYou also get your Accessory Bag here.", TOMES + ["i:passiveskills:skill_journal"], E)
 q("start_open_tome", "Open the Tome", "Use the Tome to see all 17 skills. Keep it in your offhand.", "m:tome", E, "i:passiveskills:soul_vessel_0")
-q("start_level", "First Skill Levels", "Mine, chop, farm or fight. Everything you do trains a skill.", ("Level 10 in any skill", "m:lvl:any:10"), E, "textures/items/experience_bottle")
+q("start_level", "First Simmer", "Mine, chop, farm or fight. Everything you do trains a skill.", ("Level 10 in any skill", "m:lvl:any:10"), E, "textures/items/experience_bottle")
 q("start_sleeping_bag", "Sleeping Bag", "Sleep anywhere without moving your spawn. Craft it with two carpets of one color and string.", each(BR+"{}_sleeping_bag", COLORS), E)
 q("start_copper", "Copper Pickaxe", "You need copper or better to mine iron.", V+"copper_pickaxe", E, "textures/items/copper_pickaxe")
 q("start_iron", "Smelt Iron", "Smelt raw iron in a furnace.", V+"iron_ingot", E)
@@ -48,17 +49,17 @@ q("start_atlas", "Atlas", "A map that fills itself in as you explore. Craft it w
 q("start_forge", "Forge", "Mixes two metals into a stronger one. Craft it with a blast furnace, two Compact Iron Ingots, three Compact Coal and three smooth stone.", BR+"forge", N, "textures/ui/quest_block_renders/forge")
 q("start_steel", "Steel Ingot", "Put Compact Copper and Compact Iron in the Forge.", BR+"steel_ingot", N)
 q("start_steel_pickaxe", "Steel Pickaxe", "You need steel or better to mine diamonds and deepslate.", BR+"steel_pickaxe", N)
-q("start_path", "Choose Your Path", "The basics are done. Every other bookmark is open to you, in any order you like.", ("Own a Steel Pickaxe", BR+"steel_pickaxe"), E, "textures/items/compass_item")
+q("start_path", "Pick Your Poison", "The basics are done. Every other bookmark is open to you, in any order you like.", ("Own a Steel Pickaxe", BR+"steel_pickaxe"), E, "textures/items/compass_item")
 
 # ---------------------------------------------------------------- 2
-chapter("Gear and Crafting", "6")
+chapter("The Iron Pot", "6")
 def smelter(kind): return each(BR + kind + "_{}", "furnace blast_furnace smoker")
 q("gear_copper_furnace", "Copper Furnace", "Faster than a stone furnace. The blast furnace and smoker versions count too.", smelter("copper"), E)
 q("gear_slingshot", "Slingshot", "A cheap ranged weapon. Craft it with three sticks and string.", BR+"slingshot", E)
 q("gear_halberd", "Halberd", "A long weapon from Myths and Magic. Four of any metal and three sticks.", each(MM+"{}_halberd", "wooden stone copper iron golden diamond azsilva netherite"), E, "i:mm:iron_halberd")
 q("gear_jeweling", "Jeweling Station", "Where rings and talismans are made. Craft it with four gold ingots and two emeralds.", BR+"jeweling_station", N, "textures/ui/quest_block_renders/jeweling_station")
-q("gear_ring", "First Ring", "Craft a Ring Band, then a Rusted Ring at the Jeweling Station. Put it in your Accessory Bag.", [f"{BR}{t}_ring_of_{r}" for t in "rusted cracked worn chipped pristine".split() for r in RINGS], N, "i:5fs_br:rusted_ring_of_health")
-q("gear_bag", "First Bag Upgrade", "Common Bag Upgrades are found in chests. Each better bag opens another slot.", each(BR+"{}_bag_upgrade", "common uncommon rare epic mythical"), N)
+q("gear_ring", "A Ring for the Stirring Hand", "Craft a Ring Band, then a Rusted Ring at the Jeweling Station. Put it in your Accessory Bag.", [f"{BR}{t}_ring_of_{r}" for t in "rusted cracked worn chipped pristine".split() for r in RINGS], N, "i:5fs_br:rusted_ring_of_health", goal="First Ring")
+q("gear_bag", "A Bigger Pouch", "Common Bag Upgrades are found in chests. Each better bag opens another slot.", each(BR+"{}_bag_upgrade", "common uncommon rare epic mythical"), N, goal="First Bag Upgrade")
 q("gear_steel_armour", "Steel Armor", "Takes Tough Hide, which is smelted Moose Hide.", armour(BR+"steel", "Steel"), H)
 q("gear_mob_net", "Mob Net", "Catches small creatures. Craft it with three Redwood Sticks and three string.", BR+"mob_net", N)
 q("gear_azsilva_tool", "Azsilva Weapon or Tool", "Azsilva Ore is deep underground.", each(MM+"azsilva_{}", "axe halberd hoe pickaxe shovel spear sword"), N)
@@ -82,7 +83,7 @@ q("gear_torch_wand", "Torch Wand", "Uses mana to light things up. Craft it with 
 q("gear_netherite_pickaxe", "Netherite Pickaxe", "Needed to mine cobalt in the brimstone deep in the Nether.", V+"netherite_pickaxe", H)
 q("gear_netherite_armour", "Netherite Armor", "Upgrade diamond armor at a smithing table.", armour(V+"netherite", "Netherite"), H)
 q("gear_cobalt_pickaxe", "Cobalt Pickaxe", "Needed to mine End blocks. Get this before you leave for the End.", BR+"cobalt_pickaxe", H)
-q("gear_adv_table", "Advanced Smithing Table", "Where Meteorite gear is made. Takes four Cobalt Ingots, four Obsidian Ingots and a smithing table.", BR+"advanced_smithing_table", H)
+q("gear_adv_table", "The Potsmith's Bench", "The Advanced Smithing Table is where Meteorite gear is made. It takes four Cobalt Ingots, four Obsidian Ingots and a smithing table.", BR+"advanced_smithing_table", H, goal="Advanced Smithing Table")
 q("gear_talisman", "Equip a Talisman", "Put a talisman in your Accessory Bag. The talisman slot opens with an Epic bag.", "e:equip:talisman_0", H, "i:5fs_br:talisman_of_healing")
 q("gear_meteorite_armour", "Meteorite Armor", "Upgrade Crystalline armor at the Advanced Smithing Table with a Meteorite Upgrade and a Compact Meteorite Ingot.", armour(BR+"meteorite", "Meteorite"), H)
 q("gear_wrench", "Spawner Wrench", "Picks up a monster spawner so you can move it. Costs eight Meteorite Ingots.", BR+"spawner_wrench", H)
@@ -93,12 +94,12 @@ q("gear_dragonite_furnace", "Dragonite Furnace", "The fastest furnace there is. 
 q("gear_magic_anvil", "Magical Anvil", "Repairs gear with Ancient Bark and the Hymn of Renewal. Takes Dragonite Nuggets, Dragon Scales, a Meteorite Ingot and a Bottle o' Mana.", BR+"magical_anvil", H)
 q("gear_dragonite_armour", "Dragonite Armor", "Takes Ironclad Hide and a drop from each of the three Tyrants.", armour(BR+"dragonite", "Dragonite"), B)
 q("gear_aetherium_armour", "Aetherium Armor", "The best mage armor. Each piece needs an Arcane Heart, which takes Malzareth's Withered Heart.", armour(MM+"awakened_azsilva", "Aetherium"), B)
-q("gear_requiem_armour", "Requiem Armor", "The best armor in the realm. Every piece takes a Triarch Sigil, an Abyssal Crest and a Nether Star.", [(f"Requiem {p.title()}", [f"{MM}demon_{p}", f"{MM}bound_demon_{p}"]) for p in ("helmet","chestplate","leggings","boots")], B)
+q("gear_requiem_armour", "The Unbreakable Pot", "The best armor in the realm. Every piece takes a Triarch Sigil, an Abyssal Crest and a Nether Star.", [(f"Requiem {p.title()}", [f"{MM}demon_{p}", f"{MM}bound_demon_{p}"]) for p in ("helmet","chestplate","leggings","boots")], B)
 
 # ---------------------------------------------------------------- 3
-chapter("Farming and Cooking", "g")
+chapter("The Ingredients", "g")
 POT = "m:station:pot"; 
-q("farm_wild", "Wild Seeds", "Break grass, tall grass or ferns until wild seeds drop. Each biome has its own.", "e:wild_seed", E, "textures/items/seeds_wheat")
+q("farm_wild", "A Pinch of Wild Seed", "Break grass, tall grass or ferns until wild seeds drop. Each biome has its own.", "e:wild_seed", E, "textures/items/seeds_wheat", goal="Wild Seeds")
 q("farm_processor", "Seed Processor", "Turns wild seeds into real crop seeds. Craft or place one.", "e:seed_processor", E, "textures/blocks/composter_side")
 q("farm_plains", "Plains Harvest", "Wild seeds from the plains grow these.", [crop("Strawberry","strawberries"),crop("Corn","maize"),crop("Green Cabbage","cabbage_green"),crop("Beef Tomato","tomato_beef"),crop("Cherry","fruit_cherry")], N, "textures/items/wheat")
 q("farm_forest", "Forest Harvest", "Wild seeds from the forest grow these.", [crop("Blueberry","blueberries"),crop("Raspberry","raspberries"),crop("Leek","leeks"),crop("Garden Pea","peas_garden"),crop("Green Apple","fruit_apple_green")], N, "textures/items/apple")
@@ -106,7 +107,7 @@ q("farm_wetland", "Wetland Harvest", "Wild seeds from swamps and wetlands grow t
 q("farm_savanna", "Savanna Harvest", "Wild seeds from the savanna grow these.", [crop("Bell Pepper","peppers_bell"),crop("Chili Pepper","peppers_chili"),crop("Peanut","peanuts"),crop("Pineapple","pineapple"),crop("Orange","fruit_orange")], N, "textures/items/carrot")
 q("farm_jungle", "Jungle Harvest", "Wild seeds from the jungle grow these.", [crop("Ginger","ginger"),crop("Eggplant","eggplant"),crop("Spinach","spinach"),crop("Passion Fruit","passionfruit"),crop("Avocado","fruit_avocado")], N, "textures/items/melon")
 q("farm_taiga", "Taiga Harvest", "Wild seeds from the taiga grow these.", [crop("Broccoli","broccoli"),crop("Garlic","garlic"),crop("Lettuce","lettuce"),crop("Red Onion","onions_red"),crop("Pear","fruit_pear")], N, "textures/items/beetroot")
-q("farm_water", "Water and Mushrooms", "These grow in water or in the dark.", [crop("Lotus","lotus"),crop("Taro","taro"),crop("Water Chestnut","water_chestnut"),crop("Shiitake","shiitake")], N, "textures/blocks/mushroom_brown")
+q("farm_water", "Damp and Mushroomy", "These grow in water or in the dark.", [crop("Lotus","lotus"),crop("Taro","taro"),crop("Water Chestnut","water_chestnut"),crop("Shiitake","shiitake")], N, "textures/blocks/mushroom_brown")
 q("farm_level_42", "Gentle Tread", "A Farming perk. You no longer trample farmland.", lvl("farming", 42), H, "textures/items/iron_hoe")
 q("farm_hen_house", "Hen House", "Collects eggs from chickens nearby. Craft it with planks, wooden slabs and an egg.", "i:jagsby:hen_house", E)
 q("farm_apiary", "Apiary Cap", "Goes on top of a beehive and lets you harvest it with ease.", "i:apiary:cap", E, "textures/items/honeycomb")
@@ -147,23 +148,23 @@ CROPS = dict(
  Savanna="peppers_bell:Bell_Pepper peppers_chili:Chili_Pepper fennel:Fennel fruit_lemon:Lemon fruit_lime:Lime fruit_orange:Orange parsnip:Parsnip peanuts:Peanut pineapple:Pineapple rosemary:Rosemary summer_squash:Summer_Squash thyme:Thyme",
  Taiga="asparagus:Asparagus broccoli:Broccoli butternut_squash:Butternut_Squash garlic:Garlic lavender:Lavender lettuce:Lettuce pak_choi:Pak_Choi fruit_pear:Pear radish:Radish onions_red:Red_Onion rye:Rye turnip:Turnip")
 ALL_CROPS = [(c.split(":")[1].replace("_", " "), c.split(":")[0]) for r in CROPS.values() for c in r.split()]
-q("farm_all", "Master of Seasons", "Harvest every crop from all six kinds of wild seed.", [crop(n, c) for n, c in ALL_CROPS], B, "textures/items/gold_hoe")
+q("farm_all", "A Taste of Every Season", "Harvest every crop from all six kinds of wild seed.", [crop(n, c) for n, c in ALL_CROPS], B, "textures/items/gold_hoe")
 q("farm_level_60", "Green Thumb", "A Farming perk. Crops you harvest plant themselves again.", lvl("farming", 60), B, "textures/items/diamond_hoe")
-q("cook_level_61", "Chef's Sample", "A Cooking perk. Everything you cook also feeds you.", lvl("cooking", 61), B, "textures/items/cake")
+q("cook_level_61", "Lick the Spoon", "This unlocks Chef's Sample, a Cooking perk: everything you cook also feeds you.", lvl("cooking", 61), B, "textures/items/cake")
 
 # ---------------------------------------------------------------- 4
-chapter("Fishing and Husbandry", "2")
+chapter("Fin and Feather", "2")
 def fish(label, fid): return (label, f"m:dex:fishing:minecraft:{fid}")
 def breed(label, key): return (label, f"m:breed:{key}")
 def tame(key): return f"m:dex:husbandry:husbandry:{key}:tame"
 q("fish_rod", "Fishing Rod", "Three sticks and two string.", V+"fishing_rod", E)
-q("fish_four", "The Four Fish", "Fish up one of each.", [fish("Cod","cod"),fish("Salmon","salmon"),fish("Tropical Fish","tropical_fish"),fish("Pufferfish","pufferfish")], N, "textures/items/fish_clownfish_raw")
+q("fish_four", "Four for the Pot", "Fish up one of each.", [fish("Cod","cod"),fish("Salmon","salmon"),fish("Tropical Fish","tropical_fish"),fish("Pufferfish","pufferfish")], N, "textures/items/fish_clownfish_raw")
 q("fish_treasure", "Sunken Treasure", "Fish up a bow, enchanted book, rod, name tag, saddle or nautilus shell. Luck of the Sea helps.", each("m:dex:fishing:minecraft:{}", "bow enchanted_book fishing_rod name_tag nautilus_shell saddle"), N, "textures/items/nautilus")
-q("fish_shark", "Raw Shark Fin", "Sharks hunt the Dead Sea and deep oceans. A rod can bring one up as well.", BR+"raw_shark_fin", N)
+q("fish_shark", "Fin of Shark", "Sharks hunt the Dead Sea and deep oceans. A rod can bring one up as well.", BR+"raw_shark_fin", N, goal="Raw Shark Fin")
 q("fish_level_49", "Fisherman's Fortune", "A Fishing perk. Some catches pay extra experience.", lvl("fishing", 49), H, "textures/items/fish_salmon_raw")
 q("fish_level_73", "Angler's Blessing", "A Fishing perk. Some catches give you Fishing Luck.", lvl("fishing", 73), B, "textures/items/nautilus")
-q("farm_breed_four", "The Farmyard", "Feed two of each and wait for a baby.", [breed("Cow","cow"),breed("Sheep","sheep"),breed("Pig","pig"),breed("Chicken","chicken")], N, "textures/ui/quest_icons/cow")
-q("farm_breed_more", "A Full Barn", "Feed two of each and wait for a baby.", [breed("Goat","goat"),breed("Rabbit","rabbit"),breed("Duck",["duck"][0]),breed("Turkey","turkey")], N, "textures/ui/quest_icons/chicken")
+q("farm_breed_four", "Friends, Not Ingredients", "Feed two of each and wait for a baby.", [breed("Cow","cow"),breed("Sheep","sheep"),breed("Pig","pig"),breed("Chicken","chicken")], N, "textures/ui/quest_icons/cow")
+q("farm_breed_more", "Too Many for the Pot", "Feed two of each and wait for a baby.", [breed("Goat","goat"),breed("Rabbit","rabbit"),breed("Duck",["duck"][0]),breed("Turkey","turkey")], N, "textures/ui/quest_icons/chicken")
 q("farm_feeder", "Animal Feeder", "Fill a Crops & Farms feeder while the right animals are close to it.", "m:feeder", N, "textures/items/wheat")
 q("wild_moose", "Moose", "Breed two with wheat. They live in the Maple and Redwood Forests.", breed("Breed Moose","5fs_br:moose"), N, "h:moose")
 q("wild_deer", "Deer", "Breed two with acorns.", breed("Breed Deer","5fs_br:deer"), N, "h:deer")
@@ -184,14 +185,14 @@ q("animal_level_63", "Bountiful Breeding", "A Husbandry perk. Some animals have 
 q("animal_golem", "Meteorite Golem", "Build one like an Iron Golem from four Meteorite Blocks and a carved pumpkin, then tame it with a rose bush.", [("Build a Meteorite Golem","e:golem_built"),("Tame it","e:golem_tamed")], B, "textures/ui/quest_icons/meteorite_golem")
 
 # ---------------------------------------------------------------- 5
-chapter("Magic and Potions", "d")
-q("magic_star", "Falling Star", "A star can fall for you each night in the Overworld. Follow the pillar of light and catch it.", BR+"sky_star_fragment", N)
+chapter("The Bubbling Brew", "d")
+q("magic_star", "A Dash of Starlight", "A star can fall for you each night in the Overworld. Follow the pillar of light and catch it.", BR+"sky_star_fragment", N, goal="Falling Star")
 q("magic_sky_star", "Sky Star", "Craft one from five fragments and use it. Your maximum mana goes up by five, for good.", "e:sky_star", N, "i:5fs_br:sky_star")
 q("magic_rune", "First Rune", "Break a runestone with a steel tool or better. Some mobs and chests have runes too.", each(BR+"rune_of_{}", RUNES), N, "i:5fs_br:rune_of_light")
 q("magic_rune_table", "Rune Table", "Where scrolls and spells are made. Takes four obsidian and three amethyst shards.", BR+"rune_table", N)
 q("magic_basic_scroll", "Basic Scroll", "Three paper, a feather and an ink sac at the Rune Table.", BR+"basic_scroll", E)
 q("magic_hailstorm", "Spellbook of Hailstorm", "A Basic Scroll, a Rune of Frost and a Rune of Storms.", BR+"spell_of_hailstorm", N)
-q("magic_cast", "Cast a Spell", "Spells cost mana, and books also use runes. Any spell counts.", "e:cast", E, "i:5fs_br:rune_of_storms")
+q("magic_cast", "First Bubbles", "Spells cost mana, and books also use runes. Any spell counts.", "e:cast", E, "i:5fs_br:rune_of_storms", goal="Cast a Spell")
 q("magic_staff", "Staff", "Sticks and a Sparkling Shard. It holds one spell and wears out with use.", ["i:mm:staff"] + each("i:mm:staff_{}", DESIGNS), N, "i:mm:staff")
 q("magic_book", "Spell Book", "A book and three Sparkling Shards. It holds one spell and never wears out.", MM+"spell_book", N)
 q("magic_spellcrafter", "Spellcrafter", "Adds, upgrades and repairs spells. Takes three diamonds, three Arcane Deepslate and a Sparkling Crystal.", MM+"orb_ponderer", N)
@@ -202,10 +203,10 @@ q("ench_item", "Enchant an Item", "Any enchantment from the table.", "m:enchant"
 q("ench_level_56", "Enchanter's Boon", "An Enchanting perk. Enchanting sometimes gives you a five minute boost.", lvl("enchanting", 56), H, "textures/items/book_enchanted")
 q("potion_mana", "Bottle o' Mana", "Brew Compact Lapis into an Awkward Potion.", BR+"mana_bottle", N)
 q("potion_table", "Alchemy Table", "Brews many potions at once. Takes a brewing stand, a copper ingot, a gold ingot and a glass bottle.", "i:jagsby:alchemy_table", N)
-q("potion_brew", "Brew at the Table", "Finish any brew at the Alchemy Table.", "e:alchemy", N, "textures/items/potion_bottle_moveSpeed")
+q("potion_brew", "Stir Counterclockwise", "Finish any brew at the Alchemy Table.", "e:alchemy", N, "textures/items/potion_bottle_moveSpeed", goal="Brew at the Table")
 q("potion_splash", "Splash Potion", "Add gunpowder to any potion.", ["i:minecraft:splash_potion"] + each(BR + "splash_potion_of_{}", "blindness conduit_power decay gigantify shrinkify") + [f"{MM}booze_potion_{x}_splash" for x in "blindness fireresistance fragile haste invisibility jumpboost metallurgy nightvision reduction regeneration slowfalling speed waterbreathing".split()], E, "textures/items/potion_bottle_splash_heal")
 q("potion_pouch", "Potion Pouch", "Holds your potions. Takes a bundle, a glass bottle and seven leather.", each("i:jagsby:{}", "potion_pouch potion_pouch_black potion_pouch_white"), N)
-q("potion_size", "Big and Small", "Brewed from the giant mushrooms of the Redwood Forest.", [("Potion of Shrinkify", BR+"potion_of_shrinkify"),("Potion of Gigantify", BR+"potion_of_gigantify")], N, "i:5fs_br:potion_of_gigantify")
+q("potion_size", "One Sip Bigger, One Sip Smaller", "Brewed from the giant mushrooms of the Redwood Forest.", [("Potion of Shrinkify", BR+"potion_of_shrinkify"),("Potion of Gigantify", BR+"potion_of_gigantify")], N, "i:5fs_br:potion_of_gigantify")
 q("potion_amethyst", "Amethyst Bottle", "A glass bottle and three amethyst shards. You need it for the Booze.", MM+"amethyst_bottle", E)
 q("potion_booze", "Booze Potion", "Feed the Booze in a Coven Ruin four ingredients, then use an Amethyst Bottle on it.", "e:booze", H, "i:mm:booze_potion_haste")
 q("potion_level_48", "Quick Quaff", "An Alchemy perk. You drink potions at once.", lvl("alchemy", 48), H, "textures/items/potion_bottle_moveSpeed")
@@ -217,15 +218,59 @@ q("magic_amulet", "Amulet", "Hold it in your offhand. Amulet Cores are found in 
 q("magic_mask", "Elemental Mask", "Makes one element stronger. Each takes a Sparkling Crystal and string.", each(MM+"{}_mask", "ember frost breeze boulder thunder"), H, "i:mm:ember_mask")
 q("magic_rift", "Arcane Rift", "Opens a rift that sends you into the sky unharmed.", BR+"arcane_rift", N)
 q("magic_mana_50", "50 Mana", "Use Sky Stars until your maximum mana is 50.", ("50 maximum mana", "e:mana:50"), H, "i:5fs_br:sky_star")
-q("magic_mana_100", "100 Mana", "The most Sky Stars can give you.", ("100 maximum mana", "e:mana:100"), B, "i:5fs_br:sky_star")
+q("magic_mana_100", "Boiling Over", "The most Sky Stars can give you.", ("100 maximum mana", "e:mana:100"), B, "i:5fs_br:sky_star")
 q("magic_level_47", "Runic Thrift", "A Magic perk. One book cast in four keeps its runes.", lvl("magic", 47), B, "i:5fs_br:rune_of_light")
 q("ench_level_85", "Arcane Surge", "An Enchanting perk. Some enchantments go past their normal limit.", lvl("enchanting", 85), B, "textures/items/book_enchanted")
 q("potion_level_84", "Dual Infusion", "An Alchemy perk. Add a second effect to a finished potion.", lvl("alchemy", 84), B, "textures/items/potion_bottle_healthBoost")
 q("magic_archmage", "Archmage", "Cast every spell there is.", [(n, [cast(i), f"m:dex:magic:{i}"]) for i, n in SPELLS], B, "i:5fs_br:rune_of_knowledge")
 
 # ---------------------------------------------------------------- 6
+chapter("The Dark Dregs", "c")
+HUNT = "Marked Blooded Accursed Dreadbound Infernal".split()
+def hunt(i, text, xp): q(f"slay_hunt_{i}", f"{HUNT[i]} Hunt" if i else "Something Stirs Below", text, (f"Finish a {HUNT[i]} Hunt" if HUNT[i][0] not in "AI" else f"Finish an {HUNT[i]} Hunt", f"m:hunt:{i}"), xp, f"textures/ui/hunts/{HUNT[i].lower()}")
+q("slay_reliquary", "Slayer's Reliquary", "Gives you Hunts and spends your Slayer Marks. Takes an enchanting table, a wither skull, a book, crying obsidian and chains.", "i:pskills:slayers_reliquary", N, "textures/items/nether_star")
+hunt(0, "The easiest kind. Pick one at your Reliquary.", N)
+hunt(1, "Opens once your Reliquary is Stirring.", N)
+q("slay_vault", "Open the Vault", "Every Hunt you finish feeds your Reliquary. At Blooded it opens the Vault.", ("Raise a Reliquary to Blooded", "m:reliquary:2"), H, "textures/ui/reliquary/vault")
+q("slay_buy", "Spend Your Marks", "What the Vault sells depends on how far from the center your Reliquary stands.", ("Buy something from the Vault", "m:vault"), N, "textures/ui/reliquary/vault")
+hunt(2, "Opens at Blooded. You break spawners for these.", H)
+hunt(3, "Opens at Hallowed.", H)
+hunt(4, "Opens at Exalted. Ravagers and bosses.", B)
+q("slay_exalted", "Exalted Reliquary", "The highest a Reliquary goes.", ("Raise a Reliquary to Exalted", "m:reliquary:4"), B, "textures/ui/hunts/infernal")
+q("slay_level_54", "Slayer's Ward", "Your first Slayer perk.", lvl("slayer", 54), H, "textures/items/iron_sword")
+ZONES = [("Borderlands","2,400"),("Wildlands","6,000"),("Dreadlands","11,200"),("Blightlands","18,400"),("Blackreach","28,000")]
+for i, (z, far) in enumerate(ZONES, 1):
+    q(f"slay_zone_{i}", z, f"Starts {far} blocks from the center. Place a Reliquary there and finish a Hunt from it. Mobs are stronger this far out.", (f"Finish a Hunt in the {z}", f"m:zone:{i}"), [N,H,H,B,B][i-1], "textures/items/compass_item")
+q("relic_first", "Found at the Bottom", "Relics are strong items for your Tome. Breaking spawners and finishing Hunts can bring one out.", ("Discover a relic", "m:relics:1"), N, "i:passiveskills:relic_saints_splinter")
+q("relic_level", "It Hungers", "Hold a relic and give it the material it asks for.", ("Level up a relic", "m:relic_level:2"), N, "i:passiveskills:relic_stormglass_vial")
+q("relic_max", "Level Six", "As far as feeding takes it.", ("Get a relic to level 6", "m:relic_level:6"), H, "i:passiveskills:relic_wardens_eye")
+q("relic_whispered", "Whispered Cache", "Sold by a Vault in the Dreadlands for 5,000 Marks.", ("Buy a Whispered Cache", "m:cache:whispered"), H, "i:passiveskills:relic_tallow_whisper")
+q("relic_bloodmarked", "Bloodmarked Cache", "Sold by a Vault in the Blightlands for 8,000 Marks.", ("Buy a Bloodmarked Cache", "m:cache:bloodmarked"), B, "i:passiveskills:relic_bloodroot_sigil")
+q("relic_offering", "The Offering", "Sold by a Vault in Blackreach for 15,000 Marks.", ("Buy The Offering", "m:cache:offering"), B, "i:passiveskills:relic_harbor_tithe")
+q("relic_ember", "Last Ember", "Sold by a Vault in the Borderlands of the Nether.", ("Discover the Last Ember", "m:relic:last_ember"), H, "i:passiveskills:relic_last_ember")
+q("relic_horizon", "Idol of the Last Horizon", "Sold by a Vault in the Borderlands of the End.", ("Discover the Idol of the Last Horizon", "m:relic:idol_of_the_last_horizon"), H, "i:passiveskills:relic_idol_of_the_last_horizon")
+q("relic_core", "Resonant Core", "Sold by a Vault in the Wildlands. It takes a level six relic further.", "i:pskills:resonant_core", H)
+q("relic_mythic", "Mythic Relic", "Use a Resonant Core on a level six relic in your inventory.", ("Make a relic Mythic", "m:mythic"), B, "i:pskills:resonant_core")
+q("relic_thirty", "Scrape the Pot Clean", "There are more than sixty relics to find.", ("Discover 30 different relics", "m:relics:30"), B, "i:passiveskills:relic_runescarred_carapace")
+q("fame_title", "Equip a Title", "Pick one under Titles in your Tome.", ("Equip any title", "m:title"), E, "textures/items/name_tag")
+for t, n, xp in (("Hero",400,N),("Nephalem",950,H),("Godslayer",1450,B)):
+    q(f"fame_{t.lower()}", t, "The level of all your skills added together.", (f"Total level {n:,}", f"m:total:{n}"), xp, "textures/items/experience_bottle")
+q("fame_scapedex", "Complete a Scapedex", "Every skill has a list of things to find. Finish one and earn its title.", ("Complete any skill's Scapedex", "m:scapedex"), B, "textures/items/book_writable")
+q("fame_lectern", "Chronicle Lectern", "Shows the current season. Takes a lectern and cobblestone.", "i:pskills:chronicle_lectern", E, "textures/blocks/lectern_front")
+q("alter_key", "Altered Key", "Opens the Alterrealm. Craft it, or find one in a cult lair in the forest.", MM+"altered_key", H)
+q("alter_unobtanium", "Unobtanium Ingot", "Only found in the Alterrealm and with its cult.", MM+"unobtanium_ingot", N)
+q("alter_beast", "Alterbeast", "The Alterrealm is full of them.", ("Defeat an Alterbeast", kill("mm:alterbeast")), N, "i:mm:terragna_residue")
+q("alter_residue", "Terragna Residue", "Used in the Arcane Heart and the Unobtanium Clock.", MM+"terragna_residue", N)
+q("alter_clock", "Unobtanium Clock", "Three Unobtanium Ingots, redstone and Terragna Residue.", MM+"unobtanium_clock", H)
+q("alter_transporter", "Unobtanium Transporter", "Six Unobtanium Ingots, two redstone and an Ender Pearl.", MM+"unobtanium_transporter", H)
+q("alter_revoid", "The Revoid", "The master of the Alterrealm.", ("Defeat the Revoid", kill("mm:revoid")), B, "i:mm:altered_reality")
+
+# ---------------------------------------------------------------- 7
+chapter("The Ladle", "9")
+q("town_soon", "Coming Later", "This chapter is still being written. It will cover towns, villagers and trading.", ("Not available yet", "never"), 0, "textures/items/emerald")
+
+# ---------------------------------------------------------------- 8
 chapter("The Overworld", "a")
-def kill(*ids): return [f"k:{i}" for i in ids]
 q("over_balloon", "Hot Air Balloon", "Fly without landing. Coal keeps it in the air.", each(BR+"{}_air_balloon", COLORS), N, "i:5fs_br:red_air_balloon")
 q("over_waypoint", "Copper Waypoint", "Teleports you between waypoints. Takes seven copper ingots, a Bottle o' Mana and an Ender Pearl.", BR+"copper_waypoint", N)
 q("over_maple", "Maple Forest", "Red trees, deer, moose and Maple Spirits.", ("Find the Maple Forest","b:maple_forest"), E, "i:5fs_br:maple_sapling")
@@ -268,7 +313,7 @@ q("boss_ombari", "Ombari", "Waits in the Jungle Mineshaft. Bring Ametrine, Ender
 q("boss_vharzul", "Vharzul, Tyrant of Madness", "Waits in the Crystal Mineshaft. Bring Ametrine, Enderite or Aetherium with the best enchantments.", ("Defeat Vharzul", kill("5fs_br:crystalline_berserker")), B, "textures/ui/quest_icons/crystalline_berserker")
 q("over_sigil", "Triarch Sigil", "One drop from each Tyrant, joined into one.", BR+"triarch_sigil", B)
 
-# ---------------------------------------------------------------- 7
+# ---------------------------------------------------------------- 9
 chapter("The Nether", "4")
 q("nether_obsidian", "Obsidian Ingot", "Put a Compact Diamond and obsidian in the Forge. You need an Obsidian Pickaxe to mine Nether blocks.", BR+"obsidian_ingot", N)
 q("nether_enter", "Into the Nether", "Build a portal and step through.", ("Enter the Nether", "d:nether"), E, "textures/items/flint_and_steel")
@@ -316,7 +361,7 @@ q("nether_crest", "Abyssal Crest", "One drop from each Underlord, joined into on
 q("nether_key", "Malgoreth's Key", "On a pedestal in the main cave of the Volcano, in the Overworld.", BR+"malgoreth_key", N)
 q("boss_malgoreth", "Malgoreth", "Use his key on the pedestal at the top of his lair. Come back for him in Dragonite or Requiem.", ("Defeat Malgoreth", kill("5fs_br:malgoreth")), B, "textures/ui/quest_icons/malgoreth")
 
-# ---------------------------------------------------------------- 8
+# ---------------------------------------------------------------- 10
 chapter("The End", "5")
 q("end_iris", "Iris of the End", "Place twelve offerings at the top of an Iris Tower. Nobody reaches the End without beating her.", ("Defeat Iris", kill("5fs_br:iris_of_the_end")), B, "textures/ui/quest_icons/iris_of_the_end")
 q("end_enter", "Into the End", "Bring a Cobalt Pickaxe. Nothing weaker mines End blocks.", ("Enter the End", "d:the_end"), N, "textures/items/ender_eye")
@@ -354,47 +399,3 @@ q("end_waypoint", "Dragonite Waypoint", "The strongest waypoint. Takes chorus fr
 q("end_void_dragon", "Void Dragon", "Find its arena on the highest islands and place one heart of each kind of Enderman, ordinary ones included. Bring a bow.", ("Defeat the Void Dragon", ["k:panascais_end:void_dragon"]), B, "textures/items/dragons_breath")
 q("end_totem", "Void Totem", "Dropped by the Void Dragon.", each(EE+"{}", "void_totem totem_of_void void_totem_of_undying"), H, "textures/items/totem")
 
-# ---------------------------------------------------------------- 9
-chapter("Slayer, Relics and Alterrealm", "c")
-HUNT = "Marked Blooded Accursed Dreadbound Infernal".split()
-def hunt(i, text, xp): q(f"slay_hunt_{i}", f"{HUNT[i]} Hunt", text, (f"Finish a {HUNT[i]} Hunt" if HUNT[i][0] not in "AI" else f"Finish an {HUNT[i]} Hunt", f"m:hunt:{i}"), xp, f"textures/ui/hunts/{HUNT[i].lower()}")
-q("slay_reliquary", "Slayer's Reliquary", "Gives you Hunts and spends your Slayer Marks. Takes an enchanting table, a wither skull, a book, crying obsidian and chains.", "i:pskills:slayers_reliquary", N, "textures/items/nether_star")
-hunt(0, "The easiest kind. Pick one at your Reliquary.", N)
-hunt(1, "Opens once your Reliquary is Stirring.", N)
-q("slay_vault", "Open the Vault", "Every Hunt you finish feeds your Reliquary. At Blooded it opens the Vault.", ("Raise a Reliquary to Blooded", "m:reliquary:2"), H, "textures/ui/reliquary/vault")
-q("slay_buy", "Spend Your Marks", "What the Vault sells depends on how far from the center your Reliquary stands.", ("Buy something from the Vault", "m:vault"), N, "textures/ui/reliquary/vault")
-hunt(2, "Opens at Blooded. You break spawners for these.", H)
-hunt(3, "Opens at Hallowed.", H)
-hunt(4, "Opens at Exalted. Ravagers and bosses.", B)
-q("slay_exalted", "Exalted Reliquary", "The highest a Reliquary goes.", ("Raise a Reliquary to Exalted", "m:reliquary:4"), B, "textures/ui/hunts/infernal")
-q("slay_level_54", "Slayer's Ward", "Your first Slayer perk.", lvl("slayer", 54), H, "textures/items/iron_sword")
-ZONES = [("Borderlands","2,400"),("Wildlands","6,000"),("Dreadlands","11,200"),("Blightlands","18,400"),("Blackreach","28,000")]
-for i, (z, far) in enumerate(ZONES, 1):
-    q(f"slay_zone_{i}", z, f"Starts {far} blocks from the center. Place a Reliquary there and finish a Hunt from it. Mobs are stronger this far out.", (f"Finish a Hunt in the {z}", f"m:zone:{i}"), [N,H,H,B,B][i-1], "textures/items/compass_item")
-q("relic_first", "First Relic", "Relics are strong items for your Tome. Breaking spawners and finishing Hunts can bring one out.", ("Discover a relic", "m:relics:1"), N, "i:passiveskills:relic_saints_splinter")
-q("relic_level", "Feed a Relic", "Hold a relic and give it the material it asks for.", ("Level up a relic", "m:relic_level:2"), N, "i:passiveskills:relic_stormglass_vial")
-q("relic_max", "Level Six", "As far as feeding takes it.", ("Get a relic to level 6", "m:relic_level:6"), H, "i:passiveskills:relic_wardens_eye")
-q("relic_whispered", "Whispered Cache", "Sold by a Vault in the Dreadlands for 5,000 Marks.", ("Buy a Whispered Cache", "m:cache:whispered"), H, "i:passiveskills:relic_tallow_whisper")
-q("relic_bloodmarked", "Bloodmarked Cache", "Sold by a Vault in the Blightlands for 8,000 Marks.", ("Buy a Bloodmarked Cache", "m:cache:bloodmarked"), B, "i:passiveskills:relic_bloodroot_sigil")
-q("relic_offering", "The Offering", "Sold by a Vault in Blackreach for 15,000 Marks.", ("Buy The Offering", "m:cache:offering"), B, "i:passiveskills:relic_harbor_tithe")
-q("relic_ember", "Last Ember", "Sold by a Vault in the Borderlands of the Nether.", ("Discover the Last Ember", "m:relic:last_ember"), H, "i:passiveskills:relic_last_ember")
-q("relic_horizon", "Idol of the Last Horizon", "Sold by a Vault in the Borderlands of the End.", ("Discover the Idol of the Last Horizon", "m:relic:idol_of_the_last_horizon"), H, "i:passiveskills:relic_idol_of_the_last_horizon")
-q("relic_core", "Resonant Core", "Sold by a Vault in the Wildlands. It takes a level six relic further.", "i:pskills:resonant_core", H)
-q("relic_mythic", "Mythic Relic", "Use a Resonant Core on a level six relic in your inventory.", ("Make a relic Mythic", "m:mythic"), B, "i:pskills:resonant_core")
-q("relic_thirty", "Collector", "There are more than sixty to find.", ("Discover 30 different relics", "m:relics:30"), B, "i:passiveskills:relic_runescarred_carapace")
-q("fame_title", "Equip a Title", "Pick one under Titles in your Tome.", ("Equip any title", "m:title"), E, "textures/items/name_tag")
-for t, n, xp in (("Hero",400,N),("Nephalem",950,H),("Godslayer",1450,B)):
-    q(f"fame_{t.lower()}", t, "The level of all your skills added together.", (f"Total level {n:,}", f"m:total:{n}"), xp, "textures/items/experience_bottle")
-q("fame_scapedex", "Complete a Scapedex", "Every skill has a list of things to find. Finish one and earn its title.", ("Complete any skill's Scapedex", "m:scapedex"), B, "textures/items/book_writable")
-q("fame_lectern", "Chronicle Lectern", "Shows the current season. Takes a lectern and cobblestone.", "i:pskills:chronicle_lectern", E, "textures/blocks/lectern_front")
-q("alter_key", "Altered Key", "Opens the Alterrealm. Craft it, or find one in a cult lair in the forest.", MM+"altered_key", H)
-q("alter_unobtanium", "Unobtanium Ingot", "Only found in the Alterrealm and with its cult.", MM+"unobtanium_ingot", N)
-q("alter_beast", "Alterbeast", "The Alterrealm is full of them.", ("Defeat an Alterbeast", kill("mm:alterbeast")), N, "i:mm:terragna_residue")
-q("alter_residue", "Terragna Residue", "Used in the Arcane Heart and the Unobtanium Clock.", MM+"terragna_residue", N)
-q("alter_clock", "Unobtanium Clock", "Three Unobtanium Ingots, redstone and Terragna Residue.", MM+"unobtanium_clock", H)
-q("alter_transporter", "Unobtanium Transporter", "Six Unobtanium Ingots, two redstone and an Ender Pearl.", MM+"unobtanium_transporter", H)
-q("alter_revoid", "The Revoid", "The master of the Alterrealm.", ("Defeat the Revoid", kill("mm:revoid")), B, "i:mm:altered_reality")
-
-# ---------------------------------------------------------------- 10
-chapter("Towns and Trading", "9")
-q("town_soon", "Coming Later", "This chapter is still being written. It will cover towns, villagers and trading.", ("Not available yet", "never"), 0, "textures/items/emerald")
