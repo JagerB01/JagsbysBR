@@ -85,9 +85,14 @@ for ch in data.CH:
             needs.append([label, live])
         qs.append({"id": x["id"], "name": x["name"], "icon": pick(x, [k for n in needs for k in n[1]]), "text": x["text"], "xp": x["xp"], "needs": needs})
         if x["id"] == "start_tome": qs[-1]["bag"] = 1
-    out.append({"title": ch["title"], "color": "\u00a7" + ch["color"], "quests": qs})
+    own = [m for m in data.MASTERY if m[0] == ch["title"]]
+    out.append({"title": ch["title"], "color": "\u00a7" + ch["color"], "quests": qs,
+                "masteries": [{"key": k, "name": n, "what": w, "text": x, "icon": pick({"id": k, "icon": i}, []), "goals": g} for _, k, n, w, x, i, g in own]})
 print("\n".join(problems) or "no problems")
 here = Path(__file__).parent
 (here/"quests.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 (here/"minescape_keys.json").write_text(json.dumps(sorted(wanted), indent=0))
+assert sum(len(c["masteries"]) for c in out) == len(data.MASTERY)
+assert all(len(m[6]) == len(data.TIERS) and m[6] == sorted(m[6]) for m in data.MASTERY)
+(BP["passiveskills"]/"scripts/mastery_data.js").write_text("// Written by JagsbysBR's tools/quests/build.py. Goals for each Brewbook mastery, one per tier.\nexport const MASTERY_GOALS = Object.freeze(" + json.dumps({m[1]: m[6] for m in data.MASTERY}, indent=2).replace("\n    ", " ").replace("\n  ]", " ]") + ");\n")
 print(sum(len(c["quests"]) for c in out), "entries,", len(wanted), "keys from MineScape,", len(json.dumps(out)) // 1024, "KB")

@@ -50,6 +50,7 @@ q("start_forge", "Forge", "Mixes two metals into a stronger one. Craft it with a
 q("start_steel", "Steel Ingot", "Put Compact Copper and Compact Iron in the Forge.", BR+"steel_ingot", N)
 q("start_steel_pickaxe", "Steel Pickaxe", "You need steel or better to mine diamonds and deepslate.", BR+"steel_pickaxe", N)
 q("start_path", "Pick Your Poison", "The basics are done. Every other bookmark is open to you, in any order you like.", ("Own a Steel Pickaxe", BR+"steel_pickaxe"), E, "textures/items/compass_item")
+q("perk_woodcutting_76", "No Table Needed", "Woodworking, a Woodcutting perk. Craft basic wooden parts straight from your inventory.\n\nThis one is far off. Come back to it later.", lvl("woodcutting", 76), B, "textures/ui/skills/woodcutting")
 
 # ---------------------------------------------------------------- 2
 chapter("The Iron Pot", "6")
@@ -95,6 +96,8 @@ q("gear_magic_anvil", "Magical Anvil", "Repairs gear with Ancient Bark and the H
 q("gear_dragonite_armour", "Dragonite Armor", "Takes Ironclad Hide and a drop from each of the three Tyrants.", armour(BR+"dragonite", "Dragonite"), B)
 q("gear_aetherium_armour", "Aetherium Armor", "The best mage armor. Each piece needs an Arcane Heart, which takes Malzareth's Withered Heart.", armour(MM+"awakened_azsilva", "Aetherium"), B)
 q("gear_requiem_armour", "The Unbreakable Pot", "The best armor in the realm. Every piece takes a Triarch Sigil, an Abyssal Crest and a Nether Star.", [(f"Requiem {p.title()}", [f"{MM}demon_{p}", f"{MM}bound_demon_{p}"]) for p in ("helmet","chestplate","leggings","boots")], B)
+q("perk_smithing_74", "An Edge to Boast About", "Sharpened Edge, a Smithing perk. Crouch and use a grindstone with a sword in hand to sharpen its next 40 hits.", lvl("smithing", 74), B, "textures/ui/skills/smithing")
+q("perk_mining_83", "Find the Rhythm", "Miner's Rhythm, a Mining perk. Break ten blocks in a row quickly and you mine faster for a while.", lvl("mining", 83), B, "textures/ui/skills/mining")
 
 # ---------------------------------------------------------------- 3
 chapter("The Ingredients", "g")
@@ -183,6 +186,7 @@ q("tame_surfer", "Surfer", "Give a Surfer Raw Shark Fin until it trusts you. It 
 q("tame_wisp", "Magma Wisp", "Give a Magma Wisp a Magma Shard. They live in the Volcano.", tame("5fs_br:magma_wisp"), N, "textures/ui/quest_icons/magma_wisp")
 q("animal_level_63", "Bountiful Breeding", "Bountiful Breeding, a Husbandry perk. Some animals have twins.", lvl("husbandry", 63), B, "textures/items/egg")
 q("animal_golem", "Meteorite Golem", "Build one like an Iron Golem from four Meteorite Blocks and a carved pumpkin, then tame it with a rose bush.", [("Build a Meteorite Golem","e:golem_built"),("Tame it","e:golem_tamed")], B, "textures/ui/quest_icons/meteorite_golem")
+q("perk_husbandry_67", "Second Helpings", "Frugal Feeder, a Husbandry perk. Half the time, breeding and taming use no food.", lvl("husbandry", 67), B, "textures/ui/skills/husbandry")
 
 # ---------------------------------------------------------------- 5
 chapter("The Bubbling Brew", "d")
@@ -264,6 +268,7 @@ q("alter_residue", "Terragna Residue", "Used in the Arcane Heart and the Unobtan
 q("alter_clock", "Unobtanium Clock", "Three Unobtanium Ingots, redstone and Terragna Residue.", MM+"unobtanium_clock", H)
 q("alter_transporter", "Unobtanium Transporter", "Six Unobtanium Ingots, two redstone and an Ender Pearl.", MM+"unobtanium_transporter", H)
 q("alter_revoid", "The Revoid", "The Revoid is the master of the Alterrealm.", ("Defeat the Revoid", kill("mm:revoid")), B, "i:mm:altered_reality")
+q("perk_slayer_68", "They Can't Hide", "Hunter's Instinct, a Slayer perk. A kill makes other hostile mobs nearby glow.", lvl("slayer", 68), B, "textures/ui/skills/slayer")
 
 # ---------------------------------------------------------------- 7
 chapter("The Ladle", "9")
@@ -312,6 +317,8 @@ q("boss_sekhmar", "Sekhmar, Tyrant of Dust", "Deep inside the Desert Pyramid. Br
 q("boss_ombari", "Ombari", "Waits in the Jungle Mineshaft. Bring Ametrine, Enderite or Aetherium.", ("Defeat Ombari", kill("5fs_br:ombari")), B, "textures/ui/quest_icons/ombari")
 q("boss_vharzul", "Vharzul, Tyrant of Madness", "Waits in the Crystal Mineshaft. Bring Ametrine, Enderite or Aetherium with the best enchantments.", ("Defeat Vharzul", kill("5fs_br:crystalline_berserker")), B, "textures/ui/quest_icons/crystalline_berserker")
 q("over_sigil", "Triarch Sigil", "One drop from each Tyrant, joined into one.", BR+"triarch_sigil", B)
+q("perk_excavation_78", "What the Dirt Was Hiding", "Archaeologist, an Excavation perk. Clay and gravel can hide Ancient Debris and Eternal Debris.", lvl("excavation", 78), B, "textures/ui/skills/excavation")
+q("perk_martial_81", "Blood Up", "Adrenaline, a Martial perk. Land three hits in a row and you move faster.", lvl("martial", 81), B, "textures/ui/skills/martial")
 
 # ---------------------------------------------------------------- 9
 chapter("The Nether", "4")
@@ -360,6 +367,8 @@ q("boss_malzareth", "Malzareth, Lord of Decay", "The Nameless Key opens the way.
 q("nether_crest", "Abyssal Crest", "One drop from each Underlord, joined into one.", MM+"abyssal_crest", B)
 q("nether_key", "Malgoreth's Key", "On a pedestal in the main cave of the Volcano, in the Overworld.", BR+"malgoreth_key", N)
 q("boss_malgoreth", "Malgoreth", "Use his key on the pedestal at the top of his lair. Come back for him in Dragonite or Requiem.", ("Defeat Malgoreth", kill("5fs_br:malgoreth")), B, "textures/ui/quest_icons/malgoreth")
+q("perk_ranged_58", "Arrows to Spare", "Steady Draw, a Ranged perk. A fully drawn bow sometimes keeps its arrow.", lvl("ranged", 58), B, "textures/ui/skills/ranged")
+q("perk_constitution_79", "The Beat Goes On", "Steady Pulse, a Constitution perk. You heal slowly while hurt, even when you are hungry.", lvl("constitution", 79), B, "textures/ui/skills/constitution")
 
 # ---------------------------------------------------------------- 10
 chapter("The End", "5")
@@ -398,6 +407,7 @@ q("end_spawner", "Break a Spawner", "The dungeons of the outer End are full of t
 q("end_waypoint", "Dragonite Waypoint", "The strongest waypoint. Takes chorus fruit, a Dragonite Ingot, a Magma Crystal and an Eye of the Dragon.", BR+"dragonite_waypoint", H, "textures/ui/quest_block_renders/dragonite_waypoint")
 q("end_void_dragon", "Void Dragon", "Find its arena on the highest islands and place one heart of each kind of Enderman, ordinary ones included. Bring a bow.", ("Defeat the Void Dragon", ["k:panascais_end:void_dragon"]), B, "textures/items/dragons_breath")
 q("end_totem", "Void Totem", "Dropped by the Void Dragon.", each(EE+"{}", "void_totem totem_of_void void_totem_of_undying"), H, "textures/items/totem")
+q("perk_agility_80", "Tuck and Roll", "Roll Recovery, an Agility perk. One fall in three does no damage.", lvl("agility", 80), B, "textures/ui/skills/agility")
 
 # Themed names. The plain name above stays as the goal line, so the book always says what to do.
 THEMED = {
@@ -535,7 +545,158 @@ THEMED = {
     "end_eye": "Don't Look Back",  # Void Eye
     "end_venison": "Dinner at World's End",  # Cooked Gilded Venison
     "end_totem": "The Last Drop",  # Void Totem
+    "start_stone": "A Better Edge",  # Stone Pickaxe
+    "start_copper": "Green at the Edges",  # Copper Pickaxe
+    "start_steel_pickaxe": "Harder Than Stone",  # Steel Pickaxe
+    "gear_azsilva_tool": "A Silver Spoon",  # Azsilva Weapon or Tool
+    "gear_azsilva_armour": "Mana in the Seams",  # Azsilva Armor
+    "gear_diamond_pickaxe": "The Sharpest Knife",  # Diamond Pickaxe
+    "gear_crystal_pickaxe": "Crack the Star",  # Crystalline Pickaxe
+    "gear_crystal_furnace": "Glass and Brimstone",  # Crystalline Furnace
+    "gear_shears": "Snip, Snip",  # Crystalline Shears
+    "gear_chisel": "The Finer Points",  # Crystalline Chisel
+    "gear_worn_ring": "Twice Around the Finger",  # Worn Ring
+    "gear_obsidian_pickaxe": "Black Glass",  # Obsidian Pickaxe
+    "gear_netherite_pickaxe": "Bite Through Brimstone",  # Netherite Pickaxe
+    "gear_cobalt_pickaxe": "Blue Steel",  # Cobalt Pickaxe
+    "gear_shulker_armour": "Shell On",  # Shulker Armor
+    "gear_ametrine_armour": "Crystallized",  # Ametrine Armor
+    "gear_enderite_armour": "Dressed in Debris",  # Enderite Armor
+    "gear_aetherium_armour": "An Arcane Heart Beats",  # Aetherium Armor
+    "farm_bonemeal": "A Little Pick-Me-Up",  # Infused Bone Meal
+    "cook_flour": "Dust on the Apron",  # Bread Flour
+    "cook_pot": "A Watched Pot",  # Stove with a Pot
+    "cook_pan": "Out of the Frying Pan",  # Stove with a Pan
+    "cook_oven": "Low and Slow",  # Stove with an Oven
+    "cook_orange_juice": "Sunshine in a Glass",  # Orange Juice
+    "cook_jam": "Sticky Fingers",  # Strawberry Jam
+    "cook_fish_chips": "Seaside Supper",  # Fish and Chips
+    "cook_crab": "A Pinch of Crab",  # Dressed Crab
+    "cook_shark_soup": "Soup with Teeth",  # Shark Fin Soup
+    "cook_carbonara": "Twirl the Fork",  # Spaghetti Carbonara
+    "cook_pizza": "A Slice for Everyone",  # Pepperoni Pizza
+    "cook_burger": "Two Buns, No Regrets",  # Beef Burger
+    "cook_lasagne": "Layer Upon Layer",  # Beef Lasagne
+    "cook_giant_pie": "A Pie for Giants",  # Giant Pumpkin Pie
+    "cook_uramaki": "That's How It Rolls",  # Uramaki
+    "farm_level_60": "The Field That Plants Itself",  # Green Thumb
+    "tame_leaflet": "Sweet on You",  # Maple Leaflet
+    "magic_book": "Bound and Blank",  # Spell Book
+    "magic_add_spell": "Pour It In",  # Fill a Staff or Book
+    "ench_level_56": "A Lucky Aftertaste",  # Enchanter's Boon
+    "spell_repositioning": "Blink and You're There",  # Repositioning
+    "spell_lightning": "Share the Shock",  # Chain Lightning
+    "spell_inferno": "Turn Up the Heat",  # Blazing Inferno
+    "magic_rift": "Straight Up",  # Arcane Rift
+    "relic_whispered": "Lean In Close",  # Whispered Cache
+    "relic_bloodmarked": "Signed in Red",  # Bloodmarked Cache
+    "relic_offering": "What It Costs",  # The Offering
+    "relic_ember": "Still Warm",  # Last Ember
+    "relic_horizon": "Past the Edge of the Map",  # Idol of the Last Horizon
+    "fame_lectern": "The Season's Story",  # Chronicle Lectern
+    "alter_unobtanium": "Not Supposed to Exist",  # Unobtanium Ingot
+    "alter_transporter": "Here, Then There",  # Unobtanium Transporter
+    "over_waypoint": "Know the Way Home",  # Copper Waypoint
+    "over_maple": "Red Leaves Falling",  # Maple Forest
+    "over_redwood": "Look Up",  # Redwood Forest
+    "over_savanna": "Wet Boots",  # Savanna Wetlands
+    "over_twisted": "The Trees Are Watching",  # Twisted Woods
+    "over_canyons": "Sharp Underfoot",  # Crystal Canyons
+    "over_azsilva": "Silver from the Deep",  # Azsilva Ingot
+    "over_sparkling": "The Bottom of the World",  # Sparkling Crystal
+    "over_crystal": "Smelted Light",  # Crystalline Ingot
+    "place_crab": "Nobody's Home but the Crabs",  # Crab Shack
+    "place_wizard": "The Wizard Is Out",  # Wizard Tower
+    "place_castle": "Dust and Banners",  # Ancient Castle
+    "place_mine": "End of the Line",  # Rail Mine
+    "place_maze": "Which Way Was Out?",  # Plains Maze
+    "place_treehouse": "A House in the Leaves",  # Maple Treehouse
+    "place_snow_castle": "Cold Hospitality",  # Snow Castle
+    "place_spider": "Eight-Legged Welcome",  # Spider Dungeon
+    "place_warped": "Something Leaked Through",  # Warped Dungeon
+    "over_frostfang": "Don't Wake It",  # Frostfang
+    "over_mymik": "Not a Chest",  # Mymik
+    "over_statue": "Did That Move?",  # Sacred Statue
+    "over_dyzgise": "The Ice Has Eyes",  # Dyzgise
+    "over_thunderbird": "A Feather from the Storm",  # Thunderbird Feather
+    "over_phoenix": "A Feather from the Fire",  # Phoenix Feather
+    "over_bark": "As Good as New",  # Ancient Bark
+    "over_meteorite": "Starstuff",  # Meteorite Ingot
+    "over_sigil": "Three Crowns Melted",  # Triarch Sigil
+    "nether_obsidian": "Forged from Glass",  # Obsidian Ingot
+    "nether_soul": "Blue Fire, Old Bones",  # Soul Sand Valley
+    "nether_blaze": "Stir with Fire",  # Blaze Rod
+    "nether_netherite": "Scraps and Gold",  # Netherite Ingot
+    "nether_cobalt": "The Deep Blue",  # Cobalt Ingot
+    "nether_sorgum": "Rooted in Souls",  # Sorgum
+    "nether_scarberry": "Berries That Bite",  # Scarberries
+    "nether_polyp": "Easy Pickings",  # Polyps
+    "nether_grollet": "Out of Its Gourd",  # Grollet
+    "nether_blistered": "One in a Field",  # Blistered Sorgum
+    "nether_wickspit": "Fuel for the Fight",  # Wickspit
+    "nether_gloamquill": "Steady Hands, Sharp Eyes",  # Gloamquill
+    "nether_cragbake": "The Miner's Lunch",  # Cragbake
+    "nether_murkbrew": "A Bowl for the Farmhand",  # Murkbrew
+    "nether_scarbisque": "Soup for the Clever",  # Scarbisque
+    "nether_rod": "A Rod That Won't Burn",  # Obsidian Fishing Rod
+    "nether_hongo": "A Fungus Among Us",  # Hongo
+    "nether_glowsquito": "Buzz and Glow",  # Glowsquitoes
+    "nether_wax": "Shear Brilliance",  # Glow Wax
+    "place_manor": "Bad Neighbors",  # Gargoyle Manor
+    "place_warship": "Lost with All Souls",  # Soul Warship
+    "nether_gargoyle": "Stone Cold",  # Gargoyle
+    "nether_wizard": "Out-Spelled",  # Nether Wizard
+    "nether_guardian": "The Lookout's Keeper",  # Guardian Myth
+    "nether_necromancer": "Stay Dead",  # Crimson Necromancer
+    "nether_enchanted": "A Glint in Their Eyes",  # Enchanted Foes
+    "nether_frost": "Keep Your Cool",  # Frost Armor
+    "nether_glaive": "The Long Way to Cut",  # Glaive
+    "nether_crest": "Three Sorrows Joined",  # Abyssal Crest
+    "nether_key": "The Key in the Mountain",  # Malgoreth's Key
+    "end_scales": "Souvenirs",  # Dragon Scales
+    "end_shell": "Knock Twice",  # Shulker Shell
+    "end_gilded": "Heart of Gold",  # Gilded Enderman
+    "end_mossy": "Heart of Moss",  # Mossy Enderman
+    "end_mycotic": "Heart of Spores",  # Mycotic Enderman
+    "end_pale": "Heart of Glass",  # Pale Enderman
+    "end_winged": "Heart of Shadow",  # Winged Enderman
+    "end_endray": "Swimming in Stars",  # Endray
+    "end_golem": "All That Glitters",  # Gilded Golem
+    "end_wolf": "Howl at Nothing",  # Doomed Wolf
+    "end_spore_lizard": "Scales and Spores",  # Spore Lizard
+    "end_verdant_lizard": "Green and Mean",  # Verdant Lizard
+    "end_sveppum": "It Came from the Hollow",  # Sveppum
+    "end_deer": "Golden Fawn",  # Gilded Deer
+    "end_eternal_trader": "He Has All the Time",  # Eternal Trader
+    "end_villager": "The Farthest Village",  # End Villagers
+    "end_purpurite": "Purple in the Dark",  # Purpurite Ore
+    "end_viridian": "Green in the Grove",  # Viridian Ore
+    "end_ametrine": "Crack the Geode",  # Ametrine Ingot
+    "end_raw_dragonite": "Bones of the Old Ones",  # Raw Dragonite
+    "end_dragonite": "Tempered in Scales",  # Dragonite Ingot
+    "end_enderite": "Eternity, Refined",  # Enderite Ingot
+    "end_spawner": "Shut the Door",  # Break a Spawner
+    "end_waypoint": "Home from Anywhere",  # Dragonite Waypoint
 }
 for ch in CH:
     for x in ch["quests"]: x["name"] = THEMED.pop(x["id"], x["name"])
 assert not THEMED, THEMED
+
+# Masteries: lifetime totals that MineScape counts (mastery.js there). They sit at the top of their chapter.
+TIERS, TIER_XP = ["Drop", "Cup", "Flagon", "Barrel", "Cauldron"], [75, 200, 500, 1000, 2000]
+MASTERY = [  # chapter, key, name, counts, text, icon, one goal per tier
+    ("The Kindling", "logs", "Feed the Fire", "logs chopped", "Every natural log counts. Ones that players placed do not.", "textures/items/diamond_axe", [100, 500, 2500, 10000, 25000]),
+    ("The Iron Pot", "ores", "Veinbreaker", "ores mined", "Every natural ore counts. Ones that players placed do not.", "textures/items/diamond_pickaxe", [100, 500, 2000, 6000, 15000]),
+    ("The Iron Pot", "smelted", "Keeper of the Coals", "ores and metals smelted", "Put them in a furnace or the Forge yourself. Hoppers do not count.", "textures/items/coal", [100, 500, 2500, 10000, 25000]),
+    ("The Ingredients", "crops", "The Reaper's Basket", "crops harvested", "Only fully grown crops count.", "textures/items/wheat", [250, 1000, 5000, 15000, 40000]),
+    ("The Ingredients", "cooked", "A Full Table", "meals cooked", "Furnaces, crafting and every kitchen station count.", "textures/items/mushroom_stew", [25, 100, 500, 1500, 4000]),
+    ("Fin and Feather", "fish", "The Long Line", "catches", "Water or lava, anything you reel in counts.", "textures/items/fishing_rod_uncast", [25, 100, 400, 1000, 2500]),
+    ("Fin and Feather", "bred", "The Growing Herd", "animals bred", "Every baby from animals you fed counts.", "textures/items/egg", [25, 100, 400, 1000, 2500]),
+    ("The Bubbling Brew", "brewed", "The Endless Pour", "potions brewed", "Each bottle counts, at a Brewing Stand or the Alchemy Table.", "textures/items/potion_bottle_heal", [25, 100, 400, 1000, 2500]),
+    ("The Bubbling Brew", "casts", "Loose Magic", "spells cast", "Scrolls, books and staffs all count.", "textures/items/book_enchanted", [100, 500, 2500, 10000, 25000]),
+    ("The Dark Dregs", "bosses", "Crownbreaker", "bosses beaten", "Any boss, anywhere. Everyone in the fight gets the credit.", "textures/items/nether_star", [1, 5, 15, 40, 100]),
+    ("The Dark Dregs", "marks", "The Butcher's Bill", "Slayer Marks earned", "What your Hunts pay. Spending Marks does not lower it.", "textures/ui/skills/slayer", [1000, 10000, 50000, 250000, 1000000]),
+    ("The Overworld", "overworld_kills", "The Night Watch", "Overworld kills", "Every hostile mob you kill in the Overworld.", "textures/items/iron_sword", [100, 500, 2500, 10000, 25000]),
+    ("The Nether", "nether_kills", "Hellraker", "Nether kills", "Every hostile mob you kill in the Nether.", "textures/items/blaze_rod", [100, 500, 2000, 6000, 15000]),
+    ("The End", "end_kills", "Quiet the Void", "End kills", "Every hostile mob you kill in the End.", "textures/items/ender_pearl", [50, 250, 1000, 4000, 10000]),
+]

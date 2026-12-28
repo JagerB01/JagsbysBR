@@ -3,7 +3,7 @@
 import { world as bqWorld, system as bqSystem } from "@minecraft/server";
 import { ActionFormData as BqForm } from "@minecraft/server-ui";
 var BREW_BOOK = __QUESTS__;
-var BQ_DONE = "jagsby:q_done", BQ_PART = "jagsby:q_part", BQ_CLAIMED = "jagsby:q_claimed", BQ_TIPS = "jagsby:q_tips", BQ_SYNC = "jagsby:q_synced", BQ_MOVED = "jagsby:q_moved";
+var BQ_DONE = "jagsby:q_done", BQ_PART = "jagsby:q_part", BQ_CLAIMED = "jagsby:q_claimed", BQ_TIPS = "jagsby:q_tips", BQ_SYNC = "jagsby:q_synced", BQ_SYNC_NOW = 2, BQ_MOVED = "jagsby:q_moved";
 var BQ_ICON = "textures/items/misc/quest_book", BQ_BOSS_RANGE = 150;
 var bqQuests = new Map(), bqKeys = new Map(), bqStates = new Map(), bqBosses = new Set(), bqBiomes = [], bqItemTips = new Map(), bqQuiet = new Map(), bqTipWord = { o: "obtained", p: "placed", m: "mined", i: "interacted", d: "discovered" };
 for (let [s, chapter] of BREW_BOOK.entries()) for (let [n, quest] of chapter.quests.entries()) {
@@ -98,6 +98,7 @@ bqSystem.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
 }, { namespaces: ["mm"] });
 function brewClaimAll(player) {
   if (player.hasTag("mm:exp_member")) return;
+  for (let mastery of bqMasteries.values()) bqMasteryClaim(player, mastery);
   let ready = [...bqQuests.values()].filter((quest) => bqStatus(player, quest) === "completed");
   if (ready.length < 4) return ready.forEach((quest) => brewClaim(player, quest));
   let claimed = bqClaimed(player), xp = 0;
@@ -189,20 +190,87 @@ function bqMove(player) {
   for (let id of bqWorld.getDynamicPropertyIds()) if (/^(stage\d+|qc_bcast_.*)$/.test(id)) bqWorld.setDynamicProperty(id, void 0);
 }
 
+// Masteries: lifetime totals in five tiers, at the top of each chapter. MineScape keeps the totals (mastery.js there).
+var BQ_TIERS = ["Drop", "Cup", "Flagon", "Barrel", "Cauldron"], BQ_TIER_XP = [75, 200, 500, 1000, 2000], BQ_M_TOLD = "jagsby:m_told", BQ_M_CLAIMED = "jagsby:m_claimed";
+var bqMasteries = new Map(), bqTotals = new Map(), bqAsked = new Set();
+for (let [s, chapter] of BREW_BOOK.entries()) for (let [n, mastery] of (chapter.masteries ??= []).entries()) mastery.s = s, mastery.n = n, bqMasteries.set(mastery.key, mastery);
+function bqMarks(player, key) {
+  try { return JSON.parse(player.getDynamicProperty(key) ?? "{}"); } catch { return {}; }
+}
+function bqReached(player, mastery) {
+  let total = bqTotals.get(player.id)?.[mastery.key] ?? 0;
+  return Math.max(mastery.goals.filter((goal) => total >= goal).length, bqMarks(player, BQ_M_TOLD)[mastery.key] ?? 0);
+}
+function bqMasteryStatus(player, mastery) {
+  let reached = bqReached(player, mastery), claimed = bqMarks(player, BQ_M_CLAIMED)[mastery.key] ?? 0;
+  return reached > claimed ? "completed" : claimed >= BQ_TIERS.length ? "claimed" : bqTotals.get(player.id)?.[mastery.key] ? "started" : "locked";
+}
+function bqMasteryName(mastery, reached) {
+  return reached ? `${mastery.name}: ${BQ_TIERS[reached - 1]}` : mastery.name;
+}
+function bqNumber(n) {
+  return String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, ",");
+}
+// MineScape answers when the book opens, when a player joins and when a tier is reached
+function bqMasteryTotals(player, totals) {
+  bqTotals.set(player.id, totals && typeof totals === "object" ? totals : {});
+  if (!jt(player)) return;
+  let told = bqMarks(player, BQ_M_TOLD), fresh = [];
+  for (let mastery of bqMasteries.values()) {
+    let reached = bqReached(player, mastery);
+    reached > (told[mastery.key] ?? 0) && (told[mastery.key] = reached, fresh.push(mastery));
+  }
+  if (!fresh.length) return;
+  player.setDynamicProperty(BQ_M_TOLD, JSON.stringify(told));
+  let mastery = fresh[0], chapter = BREW_BOOK[mastery.s];
+  player.setDynamicProperty("quest_section", mastery.s), player.setDynamicProperty("quest_index", -1 - mastery.n), player.playSound("player.advancement", { volume: 1, pitch: 1 });
+  for (let one of fresh) ur(player, { texture: one.icon, text: `${BREW_BOOK[one.s].color}[${BREW_BOOK[one.s].title}]\xA7r\nMastery reached: ${bqMasteryName(one, told[one.key])}`, sound: false });
+  Jr.get(player.id) && bqSystem.runTimeout(() => fresh.forEach((one) => bqMasteryClaim(player, one)), 30);
+}
+function bqMasteryClaim(player, mastery) {
+  if (!player.isValid || player.hasTag("mm:exp_member") || bqMasteryStatus(player, mastery) !== "completed") return false;
+  let marks = bqMarks(player, BQ_M_CLAIMED), from = marks[mastery.key] ?? 0, reached = bqReached(player, mastery), xp = BQ_TIER_XP.slice(from, reached).reduce((sum, n) => sum + n, 0);
+  marks[mastery.key] = reached, player.setDynamicProperty(BQ_M_CLAIMED, JSON.stringify(marks));
+  player.sendMessage(c("ui.quest.rewards_header")), player.addExperience(xp), player.sendMessage(`>>> \xA7b${xp} XP\xA7r`);
+  player.sendMessage(c("ui.quest.rewards_footer")), player.playSound("random.levelup", { volume: 0.7, pitch: 1.2 });
+  return true;
+}
+function bqMasteryRow(player, mastery) {
+  let reached = bqReached(player, mastery), total = bqTotals.get(player.id)?.[mastery.key] ?? 0, name = bqMasteryName(mastery, reached);
+  let count = reached < BQ_TIERS.length ? `${bqNumber(total)} / ${bqNumber(mastery.goals[reached])}` : bqNumber(total), lines = [count, mastery.what.length <= 24 ? mastery.what : mastery.what.slice(0, 21) + "..."];
+  name.length <= 29 && lines.push("");
+  return te("\xA7l\xA70", name, "\xA7r\n", lines.join("\n"), "\n", c(`ui.quest.state.${bqMasteryStatus(player, mastery)}`));
+}
+function bqMasteryDetails(player, mastery) {
+  let reached = bqReached(player, mastery), total = bqTotals.get(player.id)?.[mastery.key] ?? 0, goal = mastery.goals[Math.min(reached, BQ_TIERS.length - 1)];
+  let out = [{ text: `\xA78${bqNumber(total)} ${mastery.what}\n${h6(Math.min(total, goal), goal, 8)}\n` }, c("ui.quest.requirements_title")];
+  mastery.goals.forEach((n, i) => out.push({ text: `\xA78- ${BQ_TIERS[i]}: ${bqNumber(n)} \xA75(${BQ_TIER_XP[i]} XP) ` }, { text: `${i < reached ? Jx : Qx}\n` }));
+  return { rawtext: out };
+}
+
 function brewOpen(player, section, index) {
+  // Ask for the latest totals first; the answer is here within a tick or two
+  if (section === void 0 && !bqAsked.delete(player.id)) {
+    bqAsked.add(player.id), bqSystem.sendScriptEvent("jagsby:mastery_sync", player.id);
+    return void bqSystem.runTimeout(() => player.isValid ? brewOpen(player) : bqAsked.delete(player.id), 3);
+  }
   bqInventory(player);
   let saved = (key) => { let n = player.getDynamicProperty(key); return typeof n === "number" ? n : void 0; };
   let chosen = index !== void 0;
   section ??= saved("quest_section") ?? 0;
   let chapter = BREW_BOOK[section] ?? BREW_BOOK[section = 0], quests = chapter.quests, status = quests.map((q) => bqStatus(player, q));
   index ??= saved("quest_section") === section ? saved("quest_index") : void 0;
-  let next = () => { let i = status.indexOf("completed"); return i < 0 && (i = status.findIndex((x) => x !== "claimed")), Math.max(i, 0); };
-  if (!quests[index] || !chosen && status[index] === "claimed") index = next();
+  // A mastery is chosen as -1, -2 and so on
+  let masteries = chapter.masteries, ready = masteries.findIndex((m) => bqMasteryStatus(player, m) === "completed");
+  let next = () => { let i = status.indexOf("completed"); return i < 0 && ready >= 0 ? -1 - ready : (i < 0 && (i = status.findIndex((x) => x !== "claimed")), Math.max(i, 0)); };
+  let mastery = masteries[-1 - index];
+  if (mastery ? !chosen && bqMasteryStatus(player, mastery) !== "completed" : !quests[index] || !chosen && status[index] === "claimed") index = next(), mastery = masteries[-1 - index];
   player.setDynamicProperty("quest_section", section), player.setDynamicProperty("quest_index", index);
-  let quest = quests[index], form = new BqForm().title("br.quest:" + chapter.title);
+  let quest = mastery ?? quests[index], state = mastery ? bqMasteryStatus(player, mastery) : status[index], form = new BqForm().title("br.quest:" + chapter.title);
   for (let i = 0; i < 10; i++) i === section ? form.button(BREW_BOOK[i].title, `textures/ui/quest_book/light_bookmark_${i + 1}`) : form.button(BREW_BOOK[i].title);
-  form.button("prev"), form.button("next"), form.label(`\xA7l\xA70${quest.name}\xA7r\n\xA78${quest.text}`), form.button(c(`ui.quest.claim.${status[index]}`));
-  form.label(bqDetails(player, quest));
+  form.button("prev"), form.button("next"), form.label(`\xA7l\xA70${quest.name}\xA7r\n\xA78${quest.text}`), form.button(c(`ui.quest.claim.${state}`));
+  form.label(mastery ? bqMasteryDetails(player, mastery) : bqDetails(player, quest));
+  for (let one of masteries) form.button(bqMasteryRow(player, one), one.icon);
   let order = quests.map((q, i) => i).sort((a, b) => bqRank(status[a]) - bqRank(status[b]) || a - b);
   for (let i of order) form.button(bqRow(player, quests[i], status[i]), quests[i].icon);
   form.show(player).then(({ canceled, selection: pick }) => {
@@ -210,8 +278,10 @@ function brewOpen(player, section, index) {
     if (pick < 10) return brewOpen(player, pick);
     if (pick < 12) return brewOpen(player, (section + (pick === 10 ? 9 : 1)) % 10);
     if (pick === 12 && player.hasTag("mm:exp_member")) return player.setActionBar("\xA7cClaim rewards after your Alterrealm run.");
-    if (pick === 12) return brewClaim(player, quest) ? brewOpen(player, section) : player.setActionBar(c(status[index] === "claimed" ? "ui.quest.claimed_msg" : "ui.quest.not_completed_msg"));
-    if (order[pick - 13] !== void 0) brewOpen(player, section, order[pick - 13]);
+    if (pick === 12) return (mastery ? bqMasteryClaim(player, mastery) : brewClaim(player, quest)) ? brewOpen(player, section) : player.setActionBar(c(state === "claimed" ? "ui.quest.claimed_msg" : "ui.quest.not_completed_msg"));
+    pick -= 13;
+    if (masteries[pick]) return brewOpen(player, section, -1 - pick);
+    if (order[pick - masteries.length] !== void 0) brewOpen(player, section, order[pick - masteries.length]);
   });
 }
 function bqRank(status) {
@@ -303,25 +373,28 @@ var Wa = A(() => {
       bqMove(player), brewHit(player, `d:${short(player.dimension.id)}`, true);
       first && old && bqInventory(player, true);
       // MineScape answers with everything it already knows about this player
-      if (!player.getDynamicProperty(BQ_SYNC)) bqSystem.sendScriptEvent("jagsby:quest_sync", player.id);
+      if (player.getDynamicProperty(BQ_SYNC) !== BQ_SYNC_NOW) bqSystem.sendScriptEvent("jagsby:quest_sync", player.id);
+      bqSystem.sendScriptEvent("jagsby:mastery_sync", player.id);
     }, 100);
   });
   bqWorld.afterEvents.playerLeave.subscribe(({ playerId }) => {
     for (let id of [playerId, `claimed ${playerId}`, `tips ${playerId}`]) bqStates.delete(id);
+    bqTotals.delete(playerId), bqAsked.delete(playerId);
   });
   bqSystem.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceType, sourceEntity }) => {
     // /scriptevent r:p clears your own quests, r:w the shared ones
     if ((id === "r:p" || id === "r:w") && sourceEntity?.typeId === "minecraft:player") {
-      for (let key of [BQ_DONE, BQ_PART, BQ_CLAIMED]) (id === "r:p" ? sourceEntity : bqWorld).setDynamicProperty(key, void 0);
+      for (let key of [BQ_DONE, BQ_PART, BQ_CLAIMED, BQ_M_TOLD, BQ_M_CLAIMED]) (id === "r:p" ? sourceEntity : bqWorld).setDynamicProperty(key, void 0);
       return void (bqStates.clear(), id === "r:p" ? he(sourceEntity, "ui.msg.progress_reset") : Ei("ui.msg.progress_reset"));
     }
-    if (sourceType !== "Server" || !["jagsby:quest", "jagsby:quest_synced", "msfm:magic_cast", "mm:skill_action", "jagsby_cauldron:alchemy_brewed"].includes(id)) return;
-    if (id === "jagsby:quest_synced") return void playerById(message)?.setDynamicProperty(BQ_SYNC, true);
+    if (sourceType !== "Server" || !["jagsby:quest", "jagsby:quest_synced", "jagsby:mastery", "msfm:magic_cast", "mm:skill_action", "jagsby_cauldron:alchemy_brewed"].includes(id)) return;
+    if (id === "jagsby:quest_synced") return void playerById(message)?.setDynamicProperty(BQ_SYNC, BQ_SYNC_NOW);
     let report;
     try { report = JSON.parse(message); } catch { return; }
     let player = playerById(report?.playerId);
     if (!player) return;
-    if (id === "jagsby:quest") for (let key of report.keys ?? []) brewHit(player, `m:${key}`, report.quiet);
+    if (id === "jagsby:mastery") bqMasteryTotals(player, report.totals);
+    else if (id === "jagsby:quest") for (let key of report.keys ?? []) brewHit(player, `m:${key}`, report.quiet);
     else if (id === "jagsby_cauldron:alchemy_brewed") brewHit(player, "e:alchemy");
     else if (id === "mm:skill_action") report.action === "spell_upgrade" ? brewHit(player, "e:spell_upgrade") : report.action === "booze_bottle" && brewHit(player, "e:booze");
     else if (report.id) brewHit(player, "e:cast"), brewHit(player, `e:cast:${report.id}`);

@@ -18,7 +18,7 @@ const form = (kind) => class { constructor() { this.kind = kind; this.buttons = 
 G.special = { world: G.world, system: G.system, ItemStack: Item, ItemLockMode: { inventory: "inventory", none: "none", slot: "slot" }, ActionFormData: form("action"), ModalFormData: form("modal"), MessageFormData: form("message"), Player: class {}, GameMode: { Survival: "Survival", Creative: "Creative", survival: "survival", creative: "creative" }, CommandPermissionLevel: { Any: 0, GameDirectors: 1, Admin: 2 } };
 let js = src;
 for (const [mod, set] of Object.entries(names)) { const f = mod.replace(/\W/g, "_") + ".mjs"; fs.writeFileSync(path.join(dir, f), `const G=globalThis.G;\n` + [...set].map((n) => `export const ${n}=G.special[${JSON.stringify(n)}]??G.any(${JSON.stringify(n)});`).join("\n")); js = js.replaceAll(`"${mod}"`, `"./${f}"`); }
-fs.writeFileSync(path.join(dir, "main.mjs"), js + "\nexport { BREW_BOOK, brewHit, brewPlace, brewClaimAll, bqState, bqStatus, bqDetails, bqRow, bqTips, wy, _g, Jr, F6, E6, k6, Gh, P6 };");
+fs.writeFileSync(path.join(dir, "main.mjs"), js + "\nexport { BREW_BOOK, bqReached, brewHit, brewPlace, brewClaimAll, bqState, bqStatus, bqDetails, bqRow, bqTips, wy, _g, Jr, F6, E6, k6, Gh, P6 };");
 const warn = console.warn; console.warn = () => {}; const say = (t) => process.stdout.write(t + "\n");
 const BR = await import(pathToFileURL(path.join(dir, "main.mjs")));
 const errors = [];
@@ -117,10 +117,35 @@ for (const chapter of BR.BREW_BOOK) for (const q of chapter.quests) {
 }
 const total = BR.BREW_BOOK.flatMap((c) => c.quests).length, finished = all.saved.get("jagsby:q_done").split(",").length;
 assert.equal(finished, total - 1); assert.equal(all.saved.has("jagsby:q_part"), false);
-for (const c of [0, 6, 8, 9]) { G.forms = []; all.setDynamicProperty("quest_section", c); await use(all, undefined, true); assert.equal(G.forms[0].buttons.length, 13 + BR.BREW_BOOK[c].quests.length); }
+for (const c of [0, 6, 8, 9]) { G.forms = []; all.setDynamicProperty("quest_section", c); await use(all, undefined, true); assert.equal(G.forms.find((x) => /^br\.quest:/.test(txt(x.titleText))).buttons.length, 13 + BR.BREW_BOOK[c].masteries.length + BR.BREW_BOOK[c].quests.length); }
 const xp = BR.BREW_BOOK.flatMap((c) => c.quests).filter((q) => BR.bqStatus(all, q) === "completed").reduce((a, q) => a + q.xp, 0); BR.brewClaimAll(all); assert.equal(all.xp, xp); BR.brewClaimAll(all); assert.equal(all.xp, xp);
 for (const v of all.saved.values()) assert.ok(String(v).length < 30000);
 say(`PASS all ${finished} quests finish from their events, ${xp} XP in all`);
+
+// masteries: asked for on joining and opening, told and paid once per tier, at the top of the chapter
+{
+  const mia = player("mia", { tags: ["itemsGiven"], saved: { "5fs_br:welcome_seen": true } }); G.sent = []; await join(mia); await step(40);
+  assert.ok(G.sent.some(([id, m]) => id === "jagsby:mastery_sync" && m === "mia")); assert.ok(G.sent.some(([id, m]) => id === "jagsby:quest_sync" && m === "mia"));
+  await server("jagsby:quest_synced", "mia"); G.sent = []; await join(mia); await step(40); assert.ok(!G.sent.some(([id]) => id === "jagsby:quest_sync"));
+  const pots = BR.BREW_BOOK[1], rows = (f) => f.buttons.slice(13).map((b) => JSON.stringify(b[0])), totals = (t) => server("jagsby:mastery", { playerId: "mia", totals: t }), gained = (t) => mia.messages.filter((x) => JSON.stringify(x).replaceAll("\\n", " ").includes(t)).length;
+  await totals({ ores: 42 }); assert.equal(gained("Mastery reached"), 0);
+  mia.setDynamicProperty("quest_section", 1); let open = (await use(mia, undefined, true))[0];
+  assert.equal(open.buttons.length, 13 + 2 + pots.quests.length); assert.match(rows(open)[0], /Veinbreaker(?!:)/); assert.match(rows(open)[0], /42 \/ 100/); assert.match(rows(open)[0], /state\.started/); assert.match(rows(open)[1], /Keeper of the Coals/); assert.match(rows(open)[1], /state\.locked/);
+  await totals({ ores: 640, smelted: 3 }); assert.equal(gained("Mastery reached: Veinbreaker: Cup"), 1); await totals({ ores: 641 }); assert.equal(gained("Mastery reached"), 1);
+  open = (await use(mia, undefined, true))[0]; assert.match(JSON.stringify(open.toggles), /Cup: 500/); assert.match(rows(open)[0], /641 \/ 2,000/); assert.match(rows(open)[0], /state\.completed/);
+  const had = mia.xp ?? 0; let once = 0; G.answer = (x) => /^br\.quest:/.test(txt(x.titleText)) && !once++ ? { selection: 12 } : undefined; await use(mia, undefined, true); G.answer = undefined;
+  assert.equal(mia.xp - had, 275); once = 0; G.answer = (x) => !once++ ? { selection: 13 } : once === 2 ? { selection: 12 } : undefined; await use(mia, undefined, true); G.answer = undefined; assert.equal(mia.xp - had, 275, "a tier pays once");
+  // a picked quest row still opens that quest, below the masteries
+  once = 0; const picked = []; G.answer = (x) => { picked.push(x); return !once++ ? { selection: 13 + 2 } : undefined; }; await use(mia, undefined, true); G.answer = undefined; assert.equal(picked.length, 2); assert.ok(mia.saved.get("quest_index") >= 0);
+  // an Alterrealm run waits; the whole ladder; losing the totals keeps what was reached
+  mia.addTag("mm:exp_member"); await totals({ ores: 15000 }); BR.brewClaimAll(mia); assert.equal(mia.xp - had, 275); mia.removeTag("mm:exp_member"); BR.brewClaimAll(mia); assert.equal(mia.xp - had, 3775 + 25);
+  open = (await use(mia, undefined, true))[0]; assert.match(rows(open)[0], /Cauldron/); assert.match(rows(open)[0], /state\.claimed/);
+  fire("after.playerLeave", { playerId: "mia" }); await totals({}); BR.brewClaimAll(mia); assert.equal(mia.xp - had, 3775 + 25); assert.equal(BR.bqReached(mia, pots.masteries[0]), 5);
+  BR.Jr.set("mia", true); await totals({ ores: 15000, end_kills: 60 }); await step(40); assert.equal(mia.xp - had, 3850 + 25); BR.Jr.delete("mia");
+  for (const c of BR.BREW_BOOK) for (const m of c.masteries) for (let i = 0; i <= 5; i++) { const name = i ? `${m.name}: ${["Drop", "Cup", "Flagon", "Barrel", "Cauldron"][i - 1]}` : m.name; assert.ok(name.length <= 36, name); assert.ok(m.what.length <= 24, m.what); }
+  await server("jagsby:mastery", { playerId: "mia", totals: null }); await server("jagsby:mastery", { playerId: "mia", totals: { ores: "x" } });
+  say("PASS masteries: progress, tiers, claims, auto claim, runs and leaving");
+}
 
 // the other events that feed quests
 const eve = player("eve", { tags: ["itemsGiven"], saved: { "5fs_br:welcome_seen": true } }), mate = player("mate", { tags: ["itemsGiven"], saved: { "5fs_br:welcome_seen": true } }); await join(eve);
