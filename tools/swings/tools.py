@@ -48,12 +48,16 @@ def attachable(item, kind, texture, steel):
     first = next(k for k in d["animations"] if k.endswith("_first_person") and d["animations"][k].startswith("controller."))
     keep = {k: v for k, v in d["animations"].items() if k != "br_held_adjustment" and k != "hold_third_person" and not k.endswith("third_person") and not k.startswith("tpp_")}
     keep |= {"item_models": SWITCH, "flat_item_third_person": d["animations"]["flat_item_third_person"]}
-    # Zombies and other mobs hold vanilla tools too; they keep the game's own look
-    out = {"identifier": f"{item}.br_player", "item": {item: "query.owner_identifier == 'minecraft:player'"},
+    # The plain item name, like the game's own bow and trident. The "item" condition that worn armour uses to pick out players
+    # (1.1.53 and 1.1.54 had it) did not reach first person. So mobs holding these tools use this too, in the flat third person pose.
+    # Only first person needs the swing values, and mobs have no haste property to read.
+    lines = [line.removeprefix("!v.actions_and_stuff ? { ").removesuffix(" };") for line in d["scripts"]["pre_animation"] if not line.startswith("v.actions_and_stuff")]
+    swing = [f"c.is_first_person ? {{ {line} }};" for line in lines]
+    out = {"identifier": item,
            "materials": {k: v for k, v in d["materials"].items() if k.startswith("flat_item")},
            "textures": {"flat_item": texture, "flat_item_glint": d["textures"]["flat_item_glint"]},
            "geometry": {"flat_item": name(SIZE[kind])}, "render_controllers": ["controller.render.5fs_br.flat_item"], "animations": keep,
-           "scripts": {"initialize": d["scripts"]["initialize"], "pre_animation": d["scripts"]["pre_animation"], "animate": [
+           "scripts": {"initialize": d["scripts"]["initialize"], "pre_animation": swing, "animate": [
                "item_models", {"flat_item_first_person": "c.is_first_person"}, {"flat_item_third_person": "!c.is_first_person"},
                {"flat_item_first_person_attack": "c.is_first_person"}, {first: "c.is_first_person"}]}}
     return {"format_version": steel["format_version"], "minecraft:attachable": {"description": out}}

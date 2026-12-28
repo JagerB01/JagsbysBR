@@ -16,7 +16,7 @@ seen = set()
 for sub in "abc":
     mine = [n for n in rp.namelist() if n.startswith(f"subpacks/{sub}/attachables/picture_tools/")]; assert len(mine) == len(T.TOOLS) == 41
     for n in mine:
-        d = load(rp.read(n))["minecraft:attachable"]["description"]; item, = d["item"]; seen.add(item); assert d["identifier"] == item + ".br_player"
+        d = load(rp.read(n))["minecraft:attachable"]["description"]; item = d["identifier"]; seen.add(item); assert "item" not in d and not item.endswith(".br_player")
         for a in d["animations"].values(): assert a in names["animation_controllers" if a.startswith("controller.") else "animations"], a
         for r in d["render_controllers"]: assert r in names["render_controllers"], r
         bones = {b["name"] for b in geo[d["geometry"]["flat_item"]]["bones"]}
